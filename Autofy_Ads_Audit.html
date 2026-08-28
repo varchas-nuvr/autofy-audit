@@ -1,0 +1,840 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autofy · Zepto &amp; Amazon Ads Audit | Nuvr</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  /* Colour — unchanged */
+  --bg:#fff; --bg-soft:#f5f3fa; --bg-soft-2:#fbfaf7;
+  --ink:#15131c; --ink-soft:#5d5a6b; --ink-faint:#9794a3;
+  --violet:#6d4fe0; --violet-deep:#4a32a8; --violet-pale:#ece7fb;
+  --gold:#a9791f; --gold-pale:#f6ecd6;
+  --rust:#b1492f; --rust-pale:#f7e7e1;
+  --green:#2d7a3a; --green-pale:#e6f4e9;
+  --p1:#c8a415; --p1-pale:#fdf8e4; --p1-glow:var(--p1-glow);
+  --p2:#8b2fc9; --p2-pale:#f5eafc; --p2-glow:rgba(139,47,201,.3);
+  --line:#e7e4ee; --line-soft:#efedf5;
+
+  /* Spacing scale (4px base) */
+  --s1:4px;  --s2:8px;  --s3:12px; --s4:16px; --s5:20px;
+  --s6:24px; --s7:32px; --s8:40px; --s9:48px; --s10:64px;
+  --s11:80px; --s12:104px;
+
+  /* Radii */
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+
+  /* Elevation */
+  --sh-xs:0 1px 2px rgba(21,19,28,.04);
+  --sh-sm:0 1px 3px rgba(21,19,28,.06), 0 1px 2px rgba(21,19,28,.04);
+  --sh-md:0 4px 16px rgba(21,19,28,.06), 0 1px 3px rgba(21,19,28,.04);
+  --sh-lg:0 12px 32px rgba(21,19,28,.08), 0 2px 8px rgba(21,19,28,.04);
+
+  /* Layout */
+  --maxw:1080px; --prose:68ch;
+  --nav-h:56px;
+  --gutter:56px;
+}
+@media(max-width:1100px){ :root{ --gutter:40px; } }
+@media(max-width:820px) { :root{ --gutter:32px; } }
+@media(max-width:560px) { :root{ --gutter:22px; } }
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-feature-settings:'kern' 1,'liga' 1;
+}
+img{max-width:100%;display:block;}
+h1,h2,h3,h4{
+  font-family:'Fraunces',Georgia,serif;font-weight:600;
+  line-height:1.12;margin:0;color:var(--ink);
+  letter-spacing:-0.015em;font-optical-sizing:auto;
+}
+:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:4px;}
+.wrap{max-width:calc(var(--maxw) + (var(--gutter) * 2));margin:0 auto;padding:0 var(--gutter);}
+
+/* ============================================================
+   TOPBAR
+   ============================================================ */
+.progress-bar{
+  position:fixed;top:0;left:0;height:2px;z-index:200;
+  background:linear-gradient(90deg,var(--p1),var(--violet));
+  width:0%;transition:width .1s linear;
+}
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:saturate(180%) blur(16px);
+  -webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--line-soft);
+}
+.topbar-inner{
+  max-width:calc(var(--maxw) + (var(--gutter) * 2));margin:0 auto;
+  padding:var(--s3) var(--gutter);
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s5);
+  min-height:var(--nav-h);
+}
+.brand{display:flex;align-items:center;gap:var(--s3);}
+.brand img{height:17px;}
+.brand-divider{width:1px;height:15px;background:var(--line);}
+.brand-label{
+  font-size:12px;color:var(--ink-soft);letter-spacing:.01em;font-weight:500;
+}
+.topnav{display:flex;gap:var(--s1);font-size:13px;}
+.topnav a{
+  color:var(--ink-soft);text-decoration:none;font-weight:500;
+  padding:var(--s2) var(--s3);border-radius:var(--r-sm);
+  transition:color .18s ease,background .18s ease;
+}
+.topnav a:hover{color:var(--violet-deep);background:var(--violet-pale);}
+.topnav a.active{color:var(--violet-deep);background:var(--violet-pale);font-weight:600;}
+@media(max-width:820px){
+  .topbar-inner{flex-direction:column;align-items:stretch;gap:var(--s3);padding-bottom:var(--s2);}
+  .brand{justify-content:flex-start;}
+  .topnav{
+    overflow-x:auto;gap:var(--s1);padding-bottom:var(--s2);
+    scrollbar-width:none;-ms-overflow-style:none;
+    -webkit-overflow-scrolling:touch;
+    mask-image:linear-gradient(90deg,#000 88%,transparent);
+  }
+  .topnav::-webkit-scrollbar{display:none;}
+  .topnav a{white-space:nowrap;flex-shrink:0;}
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{padding-top:var(--s12);padding-bottom:var(--s11);border-bottom:1px solid var(--line);}
+@media(max-width:640px){.hero{padding-top:var(--s10);padding-bottom:var(--s9);}}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:var(--s2);
+  font-family:'IBM Plex Mono',ui-monospace,monospace;
+  font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--violet-deep);background:var(--violet-pale);
+  padding:var(--s2) var(--s4);border-radius:100px;
+  margin-bottom:var(--s6);font-weight:500;
+}
+.hero h1{
+  font-size:clamp(38px,5.6vw,62px);
+  letter-spacing:-0.03em;max-width:16ch;line-height:1.04;
+}
+.hero h1 em{font-style:italic;color:var(--violet);}
+.hero-sub{
+  margin-top:var(--s5);font-size:18px;line-height:1.6;
+  color:var(--ink-soft);max-width:56ch;
+}
+.hero-meta{
+  margin-top:var(--s8);display:flex;gap:var(--s7);flex-wrap:wrap;
+  font-size:13px;color:var(--ink-faint);
+  padding-top:var(--s6);border-top:1px solid var(--line-soft);
+}
+.hero-meta strong{
+  color:var(--ink);font-weight:600;display:block;
+  font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+  margin-bottom:2px;
+}
+
+/* ============================================================
+   ALERT / CALLOUT
+   ============================================================ */
+.alert,.callout{
+  background:var(--rust-pale);
+  border:1px solid rgba(177,73,47,.16);
+  border-left:3px solid var(--rust);
+  border-radius:var(--r-sm) var(--r-md) var(--r-md) var(--r-sm);
+  padding:var(--s6) var(--s7);
+}
+.alert{margin-top:var(--s8);}
+.callout{margin-bottom:var(--s7);}
+.alert-label,.callout-label{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--rust);margin-bottom:var(--s3);font-weight:600;
+}
+.alert p,.callout p{
+  margin:0;font-size:15.5px;color:var(--ink);
+  line-height:1.7;max-width:var(--prose);
+}
+.alert strong,.callout strong{color:var(--rust);font-weight:600;}
+
+/* ============================================================
+   PLATFORM SWITCHER
+   ============================================================ */
+.platform-switcher{display:flex;gap:var(--s3);margin-top:var(--s9);}
+.psw-btn{
+  display:inline-flex;align-items:center;gap:var(--s3);
+  padding:var(--s4) var(--s7);font-size:15px;font-weight:650;
+  cursor:pointer;border:1.5px solid var(--line);
+  border-radius:var(--r-md);background:var(--bg);
+  color:var(--ink-soft);
+  transition:transform .2s cubic-bezier(.2,.8,.3,1),box-shadow .2s ease,background .2s ease,color .2s ease,border-color .2s ease;
+  font-family:'Inter',sans-serif;letter-spacing:-.01em;
+  box-shadow:var(--sh-xs);
+}
+.psw-btn .psw-dot{
+  width:7px;height:7px;border-radius:50%;background:currentColor;
+  opacity:.3;flex-shrink:0;transition:opacity .2s ease;
+}
+.psw-btn:hover{
+  color:var(--ink);border-color:var(--ink-faint);
+  transform:translateY(-1px);box-shadow:var(--sh-sm);
+}
+.psw-btn.active-p1{
+  background:var(--p1);color:#fff;border-color:var(--p1);
+  box-shadow:0 6px 20px var(--p1-glow);transform:translateY(-1px);
+}
+.psw-btn.active-p2{
+  background:var(--p2);color:#fff;border-color:var(--p2);
+  box-shadow:0 6px 20px var(--p2-glow);transform:translateY(-1px);
+}
+.psw-btn.active-p1 .psw-dot,.psw-btn.active-p2 .psw-dot{opacity:1;background:#fff;}
+
+/* ============================================================
+   PANELS & SECTIONS
+   ============================================================ */
+.platform-panel{display:none;}
+.platform-panel.active{display:block;}
+
+section.pane{
+  padding-top:var(--s12);padding-bottom:var(--s12);
+  border-bottom:1px solid var(--line);
+  scroll-margin-top:calc(var(--nav-h) + var(--s5));
+}
+section.pane:last-of-type{border-bottom:none;}
+@media(max-width:640px){section.pane{padding-top:var(--s10);padding-bottom:var(--s10);}}
+
+.section-tag{
+  font-family:'IBM Plex Mono',monospace;font-size:11px;
+  letter-spacing:.11em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:var(--s4);font-weight:600;
+  display:flex;align-items:center;gap:var(--s3);
+}
+.section-tag::after{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,var(--line) 0%,transparent 100%);
+}
+.section-head{margin-bottom:var(--s9);}
+.section-head h2{font-size:clamp(26px,3.4vw,38px);max-width:24ch;text-wrap:balance;}
+.section-head p{
+  margin-top:var(--s4);color:var(--ink-soft);
+  font-size:16px;max-width:var(--prose);
+}
+
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
+.stat-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:var(--s4);margin-bottom:var(--s10);
+}
+.stat-grid-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+.stat-card{min-width:0;}
+@media(max-width:900px){.stat-grid,.stat-grid-5{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:620px){.stat-grid,.stat-grid-5{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.stat-card{
+  border:1px solid var(--line);border-radius:var(--r-md);
+  padding:var(--s5) var(--s5) var(--s5);
+  background:var(--bg);position:relative;overflow:hidden;
+  transition:transform .22s cubic-bezier(.2,.8,.3,1),box-shadow .22s ease,border-color .22s ease;
+  box-shadow:var(--sh-xs);
+}
+.stat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--card-accent,var(--violet));opacity:.85;
+}
+.stat-card:hover{
+  transform:translateY(-3px);box-shadow:var(--sh-md);
+  border-color:transparent;
+}
+.stat-card::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px transparent;
+  transition:box-shadow .22s ease;pointer-events:none;
+}
+.stat-card:hover::after{box-shadow:inset 0 0 0 1px var(--card-accent,var(--violet));opacity:.25;}
+.stat-label{
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-faint);margin-bottom:var(--s2);font-weight:600;
+}
+.stat-value{
+  font-family:'IBM Plex Mono',monospace;font-size:21px;
+  font-weight:600;color:var(--ink);letter-spacing:-.02em;
+  font-feature-settings:'tnum' 1;line-height:1.2;
+}
+.stat-value.warn{color:var(--rust);}
+.stat-sub{font-size:11px;color:var(--ink-faint);margin-top:var(--s2);}
+
+/* ============================================================
+   CHARTS
+   ============================================================ */
+.chart-box{
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s6) var(--s6) var(--s5);
+  background:var(--bg-soft-2);margin-bottom:var(--s7);
+  box-shadow:var(--sh-xs);
+  min-width:0;            /* grid items default to min-width:auto, which lets a
+                             canvas's intrinsic width force the track wider than
+                             the viewport. Without this, charts overflow on
+                             narrow screens. */
+}
+.chart-box canvas{max-width:100%;}
+.chart-title{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  text-transform:uppercase;letter-spacing:.1em;
+  color:var(--ink-faint);margin-bottom:var(--s6);font-weight:600;
+}
+.chart-wrap{position:relative;width:100%;}
+.chart-2col{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:var(--s5);margin-bottom:var(--s7);
+}
+@media(max-width:760px){.chart-2col{grid-template-columns:1fr;}}
+
+/* ============================================================
+   DATA TABLES
+   ============================================================ */
+.table-scroll{
+  overflow-x:auto;overflow-y:visible;margin-bottom:var(--s7);
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--bg);box-shadow:var(--sh-xs);
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  position:relative;
+}
+.table-scroll::-webkit-scrollbar{height:8px;}
+.table-scroll::-webkit-scrollbar-track{background:transparent;}
+.table-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px;}
+.table-scroll::-webkit-scrollbar-thumb:hover{background:var(--ink-faint);}
+.table-hint{
+  display:none;font-size:11px;color:var(--ink-faint);
+  font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;
+  margin:calc(var(--s7) * -1 + var(--s2)) 0 var(--s7);
+}
+@media(max-width:760px){.table-hint{display:block;}}
+.data-table{
+  width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;
+}
+.data-table th{
+  text-align:right;
+  font-family:'IBM Plex Mono',monospace;font-size:10px;
+  text-transform:uppercase;letter-spacing:.08em;
+  color:var(--ink-faint);font-weight:600;
+  padding:var(--s4) var(--s4) var(--s3);
+  border-bottom:1px solid var(--line);
+  background:var(--bg-soft-2);
+  position:sticky;top:0;
+}
+.data-table th:first-child{text-align:left;padding-left:var(--s6);}
+.data-table th:last-child{padding-right:var(--s6);}
+.data-table td{
+  text-align:right;
+  padding:var(--s4);border-bottom:1px solid var(--line-soft);
+  color:var(--ink-soft);
+  font-family:'IBM Plex Mono',monospace;font-size:12.5px;
+  font-feature-settings:'tnum' 1;font-variant-numeric:tabular-nums;
+}
+.data-table td:first-child{
+  text-align:left;color:var(--ink);font-weight:600;
+  font-family:'Inter',sans-serif;font-size:13.5px;
+  padding-left:var(--s6);white-space:normal;min-width:150px;
+  position:sticky;left:0;z-index:2;
+  background:var(--bg);
+  box-shadow:1px 0 0 var(--line-soft);
+}
+.data-table tbody tr:hover td:first-child{background:var(--bg-soft-2);}
+.data-table tr.total td:first-child{background:var(--violet-pale);}
+.data-table th:first-child{
+  position:sticky;left:0;z-index:4;background:var(--bg-soft-2);
+  box-shadow:1px 0 0 var(--line);
+}
+.data-table td:last-child{padding-right:var(--s6);}
+.data-table tbody tr{transition:background .15s ease;}
+.data-table tbody tr:hover{background:var(--bg-soft-2);}
+.data-table tbody tr:last-child td{border-bottom:none;}
+.data-table tr.total td{
+  background:var(--violet-pale);font-weight:700;color:var(--ink);
+  border-top:1px solid rgba(109,79,224,.2);
+}
+.data-table tr.total:hover td{background:var(--violet-pale);}
+.data-table tr.total td:first-child{color:var(--violet-deep);}
+.data-table td.warn{color:var(--rust);font-weight:600;}
+.data-table td.good{color:var(--green);font-weight:600;}
+.data-table td.ok{color:var(--gold);font-weight:600;}
+
+/* ============================================================
+   OBSERVATION / ACTION BLOCKS
+   ============================================================ */
+.ia-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s5);}
+.ia-block{min-width:0;}
+@media(max-width:760px){.ia-grid{grid-template-columns:1fr;}}
+.ia-block{
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s6);background:var(--bg-soft-2);
+  box-shadow:var(--sh-xs);
+}
+.ia-label{
+  font-family:'IBM Plex Mono',monospace;font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;font-weight:600;
+  margin-bottom:var(--s5);display:flex;align-items:center;gap:var(--s2);
+}
+.ia-label::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:currentColor;display:inline-block;flex-shrink:0;
+}
+.ia-label.obs{color:var(--gold);}
+.ia-label.action{color:var(--violet);}
+.ia-block ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s4);}
+.ia-block li{
+  font-size:14px;color:var(--ink-soft);
+  padding-left:var(--s5);position:relative;line-height:1.65;
+}
+.ia-block li::before{
+  content:'';position:absolute;left:0;top:9px;
+  width:5px;height:5px;border-radius:50%;background:var(--line);
+}
+.ia-block li strong{color:var(--ink);font-weight:600;}
+
+/* ============================================================
+   NOTES
+   ============================================================ */
+.note-list{display:flex;flex-direction:column;gap:var(--s5);margin-bottom:var(--s7);}
+.note{
+  font-size:15px;color:var(--ink-soft);
+  padding-left:var(--s6);position:relative;line-height:1.7;
+  max-width:var(--prose);
+}
+.note::before{
+  content:'';position:absolute;left:0;top:10px;
+  width:6px;height:6px;border-radius:50%;background:var(--gold);
+}
+.note strong{color:var(--ink);font-weight:600;}
+
+/* ============================================================
+   NUMBERED OBSERVATION LIST
+   ============================================================ */
+.obs-list{display:flex;flex-direction:column;}
+.obs-item{
+  display:grid;grid-template-columns:auto 1fr;gap:var(--s6);
+  padding:var(--s7) 0;border-top:1px solid var(--line-soft);
+}
+.obs-item:first-child{border-top:none;padding-top:0;}
+.obs-num{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+  color:var(--violet);background:var(--violet-pale);
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  line-height:1;flex-shrink:0;margin-top:2px;
+}
+.obs-body h3{font-size:18px;margin-bottom:var(--s3);font-weight:600;letter-spacing:-.015em;}
+.obs-body p{color:var(--ink-soft);font-size:15px;margin:0;max-width:var(--prose);line-height:1.7;}
+@media(max-width:640px){.obs-item{gap:var(--s4);}}
+
+/* ============================================================
+   PRIORITY / ACTION LIST
+   ============================================================ */
+.priority-list{
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  overflow:hidden;background:var(--bg);box-shadow:var(--sh-xs);
+}
+.priority-row{
+  display:grid;grid-template-columns:auto 1fr;gap:var(--s5);
+  padding:var(--s6) var(--s7);
+  border-bottom:1px solid var(--line-soft);align-items:start;
+  transition:background .15s ease;position:relative;
+}
+.priority-row::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:2px;
+  background:var(--gold);opacity:0;transition:opacity .18s ease;
+}
+.priority-row:hover::before{opacity:1;}
+.priority-row:last-child{border-bottom:none;}
+.priority-row:hover{background:var(--bg-soft-2);}
+.p-rank{
+  font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+  color:var(--gold);background:var(--gold-pale);
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  line-height:1;flex-shrink:0;margin-top:1px;
+}
+.p-text{font-size:14.5px;color:var(--ink-soft);line-height:1.7;max-width:var(--prose);}
+.p-text strong{color:var(--ink);font-weight:600;}
+@media(max-width:640px){.priority-row{padding:var(--s5);gap:var(--s4);}}
+
+/* ============================================================
+   REVEAL
+   ============================================================ */
+.reveal.pre{opacity:0;transform:translateY(16px);transition:opacity .6s cubic-bezier(.2,.8,.3,1),transform .6s cubic-bezier(.2,.8,.3,1);}
+.reveal.pre.in{opacity:1;transform:translateY(0);}
+@media(prefers-reduced-motion:reduce){
+  .reveal.pre{opacity:1;transform:none;transition:none;}
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer{padding-top:var(--s11);padding-bottom:var(--s10);border-top:1px solid var(--line);margin-top:var(--s5);}
+.footer-inner{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:var(--s6);}
+.footer-brand img{height:16px;}
+.footer-note{font-size:12.5px;color:var(--ink-faint);max-width:52ch;line-height:1.7;}
+
+/* ============================================================
+   BACK TO TOP
+   ============================================================ */
+.to-top{
+  position:fixed;right:var(--s7);bottom:var(--s7);z-index:150;
+  width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(255,255,255,.9);
+  backdrop-filter:blur(10px);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--ink-soft);box-shadow:var(--sh-md);
+  opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:opacity .25s ease,transform .25s ease,visibility .25s;
+}
+.to-top.show{opacity:1;visibility:visible;transform:translateY(0);}
+.to-top:hover{color:var(--violet-deep);border-color:var(--violet);}
+@media(max-width:640px){.to-top{right:var(--s5);bottom:var(--s5);}}
+
+/* ============================================================
+   PRINT
+   ============================================================ */
+@media print{
+  .topbar,.platform-switcher,.to-top,.progress-bar{display:none;}
+  .platform-panel{display:block!important;}
+  section.pane{padding-top:var(--s7);padding-bottom:var(--s7);page-break-inside:avoid;}
+  .reveal.pre{opacity:1!important;transform:none!important;}
+}
+:root{--p1:#8b2fc9;--p1-pale:#f3e9fb;--p1-glow:rgba(139,47,201,.28);--p2:#e47911;--p2-pale:#fdf0e0;--p2-glow:rgba(228,121,17,.30);}
+</style></head><body>
+<div class="progress-bar" id="progress"></div>
+<div class="topbar"><div class="topbar-inner"><div class="brand"><span style="font-family:'Fraunces',serif;font-weight:700;font-size:17px;">Nuvr</span><span class="brand-divider"></span><span class="brand-label">Autofy · Zepto &amp; Amazon Ads Audit</span></div>
+<nav class="topnav" id="topnav"><a href="#campaigns">Campaigns</a><a href="#keywords">Keywords</a><a href="#products">Products</a><a href="#cities">Cities &amp; GMV</a><a href="#waste">Wasted spend</a><a href="#plan">Action plan</a></nav></div></div>
+<header class="hero wrap">
+<div class="hero-eyebrow">Zepto &amp; Amazon · Advertising Audit · Exports pulled 27–28 Aug 2026</div>
+<h1>Autofy: <em>two marketplaces, two different problems.</em></h1>
+<p class="hero-sub">On Zepto the ads work and the structure does not: 94.94% of spend sits in one campaign with 2,145 keywords under a single bid. On Amazon the structure is sound and the efficiency is slipping: spend is up 123.80% year on year while TACOS has gone from 7.46% to 13.63%, and 30.92% of July search-term spend bought no order at all.</p>
+<div class="hero-meta"><div><strong>Client</strong>Autofy (Vendorskart)</div><div><strong>Zepto</strong>₹29.27 L spend, lifetime export</div><div><strong>Amazon</strong>₹49.81 L spend, 12 months</div><div><strong>Sales data</strong>Zepto GMV Jun–Aug 26; Amazon ASIN Aug 25 – Jul 26</div><div><strong>Prepared by</strong>Nuvr</div></div>
+<div class="alert"><div class="alert-label">Where we come in</div><p>The two accounts need opposite work. <strong>Zepto</strong> is profitable on ad spend alone at 4.95x — every SP click costs ₹21 and returns ₹106 — but ₹2.89 L below 2.00x and ₹3.97 L above 8.00x are bid with the same hand, so nothing can be moved until the campaign is split. <strong>Amazon</strong> is the reverse: the structure is already segmented across 92 live campaigns, and the money leaks at the query level, where 9,556 zero-order search terms hold ₹1.56 L. Each table below carries its own move in the final column.</p></div>
+<div class="platform-switcher"><button class="psw-btn active-p1" onclick="switchPlatform('p1')"><span class="psw-dot"></span>Zepto</button><button class="psw-btn" onclick="switchPlatform('p2')"><span class="psw-dot"></span>Amazon</button></div>
+</header>
+<div class="platform-panel active" id="panel-p1">
+
+<section class="pane wrap" id="campaigns"><div class="section-head reveal"><span class="section-tag" style="color:var(--p1);">01 · Zepto · Campaign Performance</span>
+<h2>Two paused SB campaigns beat everything live. Restarting them is free.</h2><p>SP and SB campaign reports, lifetime totals as exported, pulled 27 Aug 2026. Zepto sales export covers 29 May – 27 Aug 2026; the three full months from June are audited, the three-day May stub is excluded.</p></div>
+<div class="stat-grid stat-grid-5 reveal"><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">Ad spend</div><div class="stat-value ">₹29,27,386</div><div class="stat-sub">SP + SB</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">Ad sales</div><div class="stat-value ">₹1,44,89,708</div><div class="stat-sub">attributed</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">ROAS</div><div class="stat-value good">4.95x</div><div class="stat-sub">break-even 1.00x</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">Orders</div><div class="stat-value ">30,063</div><div class="stat-sub">ad-attributed</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">Cost per order</div><div class="stat-value ">₹97</div><div class="stat-sub">AOV ₹482</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">Clicks</div><div class="stat-value ">1,34,769</div><div class="stat-sub">CTR 1.93%</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">CVR</div><div class="stat-value ">22.31%</div><div class="stat-sub">orders ÷ clicks</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">Actual CPC</div><div class="stat-value ">₹21</div><div class="stat-sub">SP, effective</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">Revenue per click</div><div class="stat-value good">₹106</div><div class="stat-sub">SP bid ceiling at 1.00x</div></div><div class="stat-card" style="--card-accent:var(--p1)"><div class="stat-label">CPM</div><div class="stat-value ">₹407</div><div class="stat-sub">SP, effective</div></div></div>
+<h3 style="margin-bottom:var(--s4)">Account summary by format</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Format</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Orders</th><th>CVR</th><th>Ad Spend</th><th>Ad Sales</th><th>ACOS</th></tr></thead><tbody><tr><td style="text-align:left">Sponsored Products</td><td>69,01,482</td><td>1,33,617</td><td>1.94%</td><td>29,543</td><td>22.11%</td><td>₹28,10,112</td><td>₹1,41,35,456</td><td class="good">19.88%</td></tr><tr><td style="text-align:left">Sponsored Brands</td><td>93,492</td><td>1,152</td><td>1.23%</td><td>520</td><td>45.14%</td><td>₹1,17,274</td><td>₹3,54,252</td><td class="ok">33.10%</td></tr><tr class="total"><td style="text-align:left">Total</td><td>69,94,974</td><td>1,34,769</td><td>1.93%</td><td>30,063</td><td>22.31%</td><td>₹29,27,386</td><td>₹1,44,89,708</td><td class="good">20.20%</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<h3 style="margin-bottom:var(--s4)">Month on month, 3 full months audited</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Month</th><th>Days</th><th>Units</th><th>GMV</th><th>GMV / day</th><th>ASP</th><th>SKUs sold</th><th>Cities</th></tr></thead><tbody><tr><td style="text-align:left">Jun 2026</td><td>30</td><td>13,966</td><td>₹60,81,858</td><td>₹2,02,729</td><td>₹435</td><td>93</td><td>48</td></tr><tr><td style="text-align:left">Jul 2026</td><td>31</td><td>17,274</td><td>₹72,40,452</td><td>₹2,33,563</td><td>₹419</td><td>99</td><td>53</td></tr><tr><td style="text-align:left">Aug 2026 (1–26)</td><td>26</td><td>15,033</td><td>₹63,08,649</td><td>₹2,42,640</td><td>₹420</td><td>101</td><td>50</td></tr><tr class="total"><td style="text-align:left">Total, 3 full months</td><td>87</td><td>46,273</td><td>₹1,96,30,959</td><td>₹2,25,643</td><td>₹424</td><td>133</td><td>57</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">GMV per day rose <strong>19.69%</strong> across the window, from ₹2,02,729 in June to ₹2,42,640 in August, with ASP steady around ₹424. The ad exports carry no dates, so the ad columns above cannot yet be split by month; the dated campaign export requested in the action plan fills them and unlocks TACOS against this GMV.</div></div>
+<div class="chart-2col reveal"><div class="chart-box"><div class="chart-title">Spend share vs sales share by format, ROAS on right axis</div><div class="chart-wrap" style="height:170px"><canvas id="c_mix"></canvas></div></div>
+<div class="chart-box"><div class="chart-title">ROAS by campaign, campaigns with 10+ orders</div><div class="chart-wrap" style="height:170px"><canvas id="c_camp"></canvas></div></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Format</th><th>Campaign</th><th>Type</th><th>Status</th><th>Daily budget</th><th>Impr.</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">SP</td><td style="text-align:left">Autofy | Low Visiblity Products | Feb</td><td style="text-align:left">Auction Up Sell</td><td style="text-align:left">Active</td><td>₹7,588</td><td>68,48,648</td><td>1,32,918</td><td>₹27,79,246</td><td>29,431</td><td>₹1,40,79,448</td><td class="good">5.07x</td><td style="text-align:left">Split into three campaigns</td></tr><tr><td style="text-align:left">SP</td><td style="text-align:left">Autofy-19/11/2024-18:56</td><td style="text-align:left">Auction Up Sell</td><td style="text-align:left">Paused</td><td>₹3,000</td><td>22,778</td><td>407</td><td>₹18,396</td><td>61</td><td>₹28,081</td><td class="good">1.53x</td><td style="text-align:left">Leave paused</td></tr><tr><td style="text-align:left">SP</td><td style="text-align:left">Autofy | Exact | Jan</td><td style="text-align:left">Auction</td><td style="text-align:left">Paused</td><td>₹1,000</td><td>13,599</td><td>132</td><td>₹6,248</td><td>25</td><td>₹14,127</td><td class="good">2.26x</td><td style="text-align:left">Restart on phrase</td></tr><tr><td style="text-align:left">SP</td><td style="text-align:left">Autofy | CT | Jan</td><td style="text-align:left">Auction</td><td style="text-align:left">Paused</td><td>₹1,000</td><td>16,457</td><td>160</td><td>₹6,222</td><td>26</td><td>₹13,800</td><td class="good">2.22x</td><td style="text-align:left">Restart on phrase</td></tr><tr><td style="text-align:left">SB</td><td style="text-align:left">Sept_PCA_Autofy Bike</td><td style="text-align:left">Pca</td><td style="text-align:left">Paused</td><td>₹1,833</td><td>36,238</td><td>409</td><td>₹54,357</td><td>157</td><td>₹85,625</td><td class="good">1.58x</td><td style="text-align:left">Leave paused</td></tr><tr><td style="text-align:left">SB</td><td style="text-align:left">Oct_PCA_Autofy Bike</td><td style="text-align:left">Pca</td><td style="text-align:left">Paused</td><td>₹1,388</td><td>20,375</td><td>459</td><td>₹22,412</td><td>215</td><td>₹95,471</td><td class="good">4.26x</td><td style="text-align:left">Restart on phrase</td></tr><tr><td style="text-align:left">SB</td><td style="text-align:left">PCA_Autofy Bike_</td><td style="text-align:left">Pca</td><td style="text-align:left">Paused</td><td>₹3,215</td><td>10,591</td><td>115</td><td>₹15,886</td><td>43</td><td>₹19,375</td><td class="ok">1.22x</td><td style="text-align:left">Leave paused</td></tr><tr><td style="text-align:left">SB</td><td style="text-align:left">Sept_PCA_Autofy Car_</td><td style="text-align:left">Pca</td><td style="text-align:left">Paused</td><td>₹1,333</td><td>16,038</td><td>94</td><td>₹15,528</td><td>43</td><td>₹60,077</td><td class="good">3.87x</td><td style="text-align:left">Restart on phrase</td></tr><tr><td style="text-align:left">SB</td><td style="text-align:left">Oct_PCA_Autofy Car_</td><td style="text-align:left">Pca</td><td style="text-align:left">Paused</td><td>₹1,388</td><td>4,690</td><td>49</td><td>₹4,643</td><td>45</td><td>₹81,381</td><td class="good">17.53x</td><td style="text-align:left">Restart on phrase</td></tr><tr><td style="text-align:left">SB</td><td style="text-align:left">PCA_Autofy Car_</td><td style="text-align:left">Pca</td><td style="text-align:left">Paused</td><td>₹1,666</td><td>5,560</td><td>26</td><td>₹4,448</td><td>17</td><td>₹12,323</td><td class="good">2.77x</td><td style="text-align:left">Restart on phrase</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<h3 style="margin-bottom:var(--s4)">Funnel coverage</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Funnel stage</th><th>Format</th><th>Status</th><th>Spend</th><th>Spend %</th><th>Orders</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Awareness / consideration</td><td style="text-align:left">Sponsored Brands</td><td style="text-align:left">All six campaigns paused</td><td>₹1,17,274</td><td>4.01%</td><td>520</td><td class="good">3.02x</td><td style="text-align:left">Restart two campaigns</td></tr><tr><td style="text-align:left">Performance</td><td style="text-align:left">Sponsored Products</td><td style="text-align:left">Live</td><td>₹28,10,112</td><td>95.99%</td><td>29,543</td><td class="good">5.03x</td><td style="text-align:left">Split and rebalance</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">Zepto runs on one funnel stage. <strong>95.99%</strong> of spend sits in Sponsored Products, and the only upper-funnel format in the account is switched off, so there is nothing feeding demand into the performance layer. Restarting the two strongest SB campaigns is the cheapest way to cover the gap, and it is item 2 in the plan.</div></div>
+<div class="ia-grid reveal"><div class="ia-block"><div class="ia-label obs">Observations</div><ul>
+<li>Sponsored Products holds <strong>95.99%</strong> of spend and returns 5.03x; Sponsored Brands holds 4.01% and returns 3.02x. Both clear break-even by a wide margin, so nothing here needs to be cut for the account to work. What is missing is the ability to move money between them.</li>
+<li>Inside SP, <strong>98.90%</strong> of spend sits in one campaign, <em>Autofy | Low Visiblity Products | Feb</em>, at 5.07x. The three paused SP campaigns together hold ₹30,866 at 1.81x; nothing good is switched off on SP.</li>
+<li>All six SB campaigns are <strong>Paused</strong>, including the two strongest campaigns in the account. Total SB spend of ₹1,17,274 equals 10.84 days of their combined daily budgets (₹10,823): the format was tested briefly and never re-run, so there is a working upper-funnel format sitting switched off.</li>
+<li>The live SP campaign carries a daily budget of ₹7,588 and its lifetime spend equals 366.25 days at that cap, so the cap is binding: every rupee added to a winner inside it today comes out of another keyword in the same campaign.</li>
+</ul></div><div class="ia-block"><div class="ia-label action">Action Items</div><ul>
+<li>Restart <em>Oct_PCA_Autofy Bike</em> and <em>Oct_PCA_Autofy Car_</em> (SB), the two campaigns with the strongest ROAS in the table, at their previous daily budgets. Read orders and ROAS after 14 days.</li>
+<li>Split <em>Autofy | Low Visiblity Products | Feb</em> so that its keyword tail and its winners stop sharing one bid. The split is specified in section 02 and the plan.</li>
+</ul></div></div></section>
+
+<section class="pane wrap" id="keywords"><div class="section-head reveal"><span class="section-tag" style="color:var(--p1);">02 · Zepto · Keyword Performance</span>
+<h2>26 proven keywords are capped by the same bid that funds 11 losing ones.</h2><p>SP keyword report, ₹23.29 L across 2,444 phrase-match rows; SB keyword report.</p></div>
+<h3 style="margin-bottom:var(--s4)">Brand vs non-brand</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Segment</th><th>Keywords</th><th>Spend</th><th>Spend %</th><th>Sales</th><th>Orders</th><th>CVR</th><th>Cost / order</th><th>ROAS</th></tr></thead><tbody><tr><td style="text-align:left">Brand (autofy / autoguys)</td><td>27</td><td>₹11,661</td><td>0.50%</td><td>₹93,899</td><td>177</td><td>34.98%</td><td>₹66</td><td class="good">8.05x</td></tr><tr><td style="text-align:left">Non-brand</td><td>2417</td><td>₹23,17,582</td><td>99.50%</td><td>₹1,10,04,416</td><td>23,139</td><td>21.71%</td><td>₹100</td><td class="good">4.75x</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">Brand terms hold <strong>0.50%</strong> of keyword spend and return 8.05x. The account runs almost entirely on generic demand and still returns 4.75x on non-brand, so the headline is not propped up by cheap branded traffic. That also means the generic side is where our work lands: there is no branded volume left to harvest.</div>
+<div class="note">The SP campaign report totals ₹28,10,112 of spend but the keyword report totals ₹23,29,243. The <strong>₹4.81 L</strong> difference (17.11% of SP spend) is not attributed to any keyword and returns 6.32x on ₹30,37,141 of sales. It returns better than the keyword-attributed spend does, and we cannot direct it until Zepto supplies the placement breakdown requested in the plan.</div></div>
+<h3 style="margin-bottom:var(--s4)">SB match type</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Match type</th><th>Keywords</th><th>Spend</th><th>Spend %</th><th>Clicks</th><th>Orders</th><th>CVR</th><th>Sales</th><th>ROAS</th></tr></thead><tbody><tr><td style="text-align:left">Broad</td><td>23</td><td>₹63,310</td><td>53.98%</td><td>555</td><td>185</td><td>33.33%</td><td>₹93,045</td><td class="ok">1.47x</td></tr><tr><td style="text-align:left">Phrase</td><td>197</td><td>₹53,966</td><td>46.02%</td><td>597</td><td>335</td><td>56.11%</td><td>₹2,61,207</td><td class="good">4.84x</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">On SB, Phrase returns <strong>4.84x</strong> against Broad at 1.47x, yet Broad took 53.98% of SB spend. The restart is therefore not a straight un-pause: we rebuild the two Oct campaigns on phrase only and drop the broad terms that took most of the budget last time.</div></div>
+<h3 style="margin-bottom:var(--s4)">Where the SP money goes</h3>
+<div class="chart-2col reveal"><div class="chart-box"><div class="chart-title">Top 10 SP keywords by spend, ROAS</div><div class="chart-wrap" style="height:180px"><canvas id="c_kw"></canvas></div></div>
+<div class="chart-box"><div class="chart-title">Spend inside the Low Visibility campaign by keyword cohort</div><div class="chart-wrap" style="height:180px"><canvas id="c_cohort"></canvas></div></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Keyword</th><th>Impr.</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>CVR</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">bike cover</td><td>85,974</td><td>10,874</td><td>₹2,40,226</td><td>3,929</td><td>36.13%</td><td>₹19,36,407</td><td class="good">8.06x</td><td style="text-align:left">Harvest to own campaign</td></tr><tr><td style="text-align:left">microfiber cloth</td><td>89,413</td><td>6,233</td><td>₹1,35,929</td><td>1,895</td><td>30.40%</td><td>₹6,10,283</td><td class="good">4.49x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">gloves</td><td>3,35,967</td><td>5,888</td><td>₹1,30,725</td><td>658</td><td>11.18%</td><td>₹4,28,528</td><td class="good">3.28x</td><td style="text-align:left">Bid to ₹36 cap</td></tr><tr><td style="text-align:left">bike gloves</td><td>59,747</td><td>4,510</td><td>₹99,932</td><td>705</td><td>15.63%</td><td>₹4,82,011</td><td class="good">4.82x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">sleeves</td><td>1,86,649</td><td>4,247</td><td>₹87,282</td><td>915</td><td>21.54%</td><td>₹4,46,819</td><td class="good">5.12x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">riding gloves</td><td>34,269</td><td>3,928</td><td>₹86,319</td><td>530</td><td>13.49%</td><td>₹3,63,140</td><td class="good">4.21x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">car</td><td>9,19,199</td><td>4,403</td><td>₹82,217</td><td>138</td><td>3.13%</td><td>₹1,11,282</td><td class="ok">1.35x</td><td style="text-align:left">Bid to ₹13 cap</td></tr><tr><td style="text-align:left">arm sleeves</td><td>42,157</td><td>3,109</td><td>₹70,290</td><td>859</td><td>27.63%</td><td>₹4,17,793</td><td class="good">5.94x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">helmet</td><td>6,59,657</td><td>3,502</td><td>₹67,887</td><td>114</td><td>3.26%</td><td>₹49,876</td><td class="warn">0.73x</td><td style="text-align:left">Cut bid</td></tr><tr><td style="text-align:left">microfiber</td><td>55,055</td><td>3,187</td><td>₹64,189</td><td>781</td><td>24.51%</td><td>₹2,60,671</td><td class="good">4.06x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">`car</td><td>2,65,292</td><td>3,570</td><td>₹62,349</td><td>207</td><td>5.80%</td><td>₹62,851</td><td class="ok">1.01x</td><td style="text-align:left">Bid to ₹9 cap</td></tr><tr><td style="text-align:left">bike</td><td>2,05,008</td><td>2,700</td><td>₹58,147</td><td>755</td><td>27.96%</td><td>₹3,36,875</td><td class="good">5.79x</td><td style="text-align:left">Hold</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="obs-list reveal">
+<div class="obs-item"><div class="obs-num">01</div><div class="obs-body"><h3>181 keywords carry 91.48% of the spend and none of them can be bid separately.</h3><p>The Low Visibility campaign holds 2,145 phrase keywords, of which 56 account for ₹18,42,809 of ₹23,03,203 and 1,724 rows with under 10 clicks hold ₹51,762 (2.25%). Splitting the campaign is the prerequisite for every other keyword action in this report: while the 181 keywords with real volume and the 1,724 dormant ones sit under one bid and one budget, a bid change aimed at any of them hits all of them.</p></div></div>
+<div class="obs-item"><div class="obs-num">02</div><div class="obs-body"><h3>11 keywords hold ₹2,88,856 below 2.00x, and each one has a bid ceiling we can compute.</h3><p>Together they return ₹3,21,644 (1.11x). Every row in the table below carries the bid its own funnel supports, at half its revenue per click. Two lose money outright and get negatives instead: <em>helmet</em> spent ₹67,887 on 3,502 clicks for ₹49,876 (0.73x), paying ₹19 a click that is worth ₹14; <em>car freshener</em> returned 0.37x. The two <em>car</em> rows (one carries a stray backtick) spent ₹1,44,566 for ₹1,74,133 (1.20x); each click there is worth ₹22.</p></div></div>
+<div class="obs-item"><div class="obs-num">03</div><div class="obs-body"><h3>26 keywords above 8.00x hold only 17.24% of the campaign's keyword spend.</h3><p>They spent ₹3,97,107 for ₹34,60,293 (8.71x). <em>tyre inflator</em>, <em>covers</em> and <em>bike cover</em> are the largest. These are the rows that move into their own campaign with their own budget: they are held back by the shared bid, not by demand, which is the clearest unforced constraint in the account.</p></div></div>
+<div class="obs-item"><div class="obs-num">04</div><div class="obs-body"><h3>0 keywords appear more than once inside the same campaign and bid against each other.</h3><p>Duplicate rows of the same phrase term compete for the same query and inflate the price we pay for it. De-duplicating is housekeeping we do during the split, at no cost: zero-order duplicates of <em>gloves</em>, <em>helmet</em> and <em>sleeves</em> appear in the wasted-spend table in section 05.</p></div></div>
+</div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Converting keyword under 2.00x</th><th>Impr.</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Sales</th><th>Rev / click</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">car</td><td>9,19,199</td><td>4,403</td><td>₹82,217</td><td>138</td><td>₹1,11,282</td><td>₹25</td><td class="ok">1.35x</td><td style="text-align:left">Cap bid at ₹13</td></tr><tr><td style="text-align:left">helmet</td><td>6,59,657</td><td>3,502</td><td>₹67,887</td><td>114</td><td>₹49,876</td><td>₹14</td><td class="warn">0.73x</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">`car</td><td>2,65,292</td><td>3,570</td><td>₹62,349</td><td>207</td><td>₹62,851</td><td>₹18</td><td class="ok">1.01x</td><td style="text-align:left">Cap bid at ₹9</td></tr><tr><td style="text-align:left">care</td><td>1,86,171</td><td>1,323</td><td>₹23,876</td><td>81</td><td>₹34,527</td><td>₹26</td><td class="ok">1.45x</td><td style="text-align:left">Cap bid at ₹13</td></tr><tr><td style="text-align:left">car freshener</td><td>94,575</td><td>844</td><td>₹20,162</td><td>18</td><td>₹7,518</td><td>₹9</td><td class="warn">0.37x</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">sponge</td><td>34,240</td><td>409</td><td>₹9,219</td><td>43</td><td>₹13,449</td><td>₹33</td><td class="ok">1.46x</td><td style="text-align:left">Cap bid at ₹16</td></tr><tr><td style="text-align:left">full hand gloves</td><td>5,444</td><td>361</td><td>₹8,005</td><td>30</td><td>₹15,170</td><td>₹42</td><td class="good">1.90x</td><td style="text-align:left">Cap bid at ₹21</td></tr><tr><td style="text-align:left">duster</td><td>16,617</td><td>274</td><td>₹6,337</td><td>39</td><td>₹11,795</td><td>₹43</td><td class="good">1.86x</td><td style="text-align:left">Cap bid at ₹22</td></tr><tr><td style="text-align:left">gloved</td><td>36,934</td><td>174</td><td>₹3,318</td><td>11</td><td>₹4,987</td><td>₹29</td><td class="good">1.50x</td><td style="text-align:left">Cap bid at ₹14</td></tr><tr><td style="text-align:left">royal enfield</td><td>7,191</td><td>133</td><td>₹3,056</td><td>13</td><td>₹5,477</td><td>₹41</td><td class="good">1.79x</td><td style="text-align:left">Cap bid at ₹21</td></tr><tr><td style="text-align:left">dusting brush</td><td>8,825</td><td>105</td><td>₹2,430</td><td>14</td><td>₹4,712</td><td>₹45</td><td class="good">1.94x</td><td style="text-align:left">Cap bid at ₹22</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Keyword above 8.00x</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Sales</th><th>Rev / click</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">bike cover</td><td>10,874</td><td>₹2,40,226</td><td>3,929</td><td>₹19,36,407</td><td>₹178</td><td class="good">8.06x</td><td style="text-align:left">Move to Winners, seed bid ₹89</td></tr><tr><td style="text-align:left">tyre inflator</td><td>1,351</td><td>₹38,734</td><td>244</td><td>₹3,99,276</td><td>₹296</td><td class="good">10.31x</td><td style="text-align:left">Move to Winners, seed bid ₹148</td></tr><tr><td style="text-align:left">covers</td><td>1,549</td><td>₹31,272</td><td>632</td><td>₹3,19,000</td><td>₹206</td><td class="good">10.20x</td><td style="text-align:left">Move to Winners, seed bid ₹103</td></tr><tr><td style="text-align:left">motorzee scooty cover</td><td>1,125</td><td>₹24,233</td><td>433</td><td>₹1,98,267</td><td>₹176</td><td class="good">8.18x</td><td style="text-align:left">Move to Winners, seed bid ₹88</td></tr><tr><td style="text-align:left">scooty cover</td><td>1,021</td><td>₹20,547</td><td>374</td><td>₹1,73,096</td><td>₹170</td><td class="good">8.42x</td><td style="text-align:left">Move to Winners, seed bid ₹85</td></tr><tr><td style="text-align:left">scooty</td><td>343</td><td>₹6,511</td><td>133</td><td>₹61,549</td><td>₹179</td><td class="good">9.45x</td><td style="text-align:left">Move to Winners, seed bid ₹90</td></tr><tr><td style="text-align:left">vista auto care</td><td>310</td><td>₹6,165</td><td>73</td><td>₹57,287</td><td>₹185</td><td class="good">9.29x</td><td style="text-align:left">Move to Winners, seed bid ₹92</td></tr><tr><td style="text-align:left">car air pump</td><td>176</td><td>₹5,267</td><td>37</td><td>₹62,013</td><td>₹352</td><td class="good">11.77x</td><td style="text-align:left">Move to Winners, seed bid ₹176</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+</section>
+
+<section class="pane wrap" id="products"><div class="section-head reveal"><span class="section-tag" style="color:var(--p1);">03 · Zepto · Product Level Analysis</span>
+<h2>Budget sits with the weaker of the two big families. Covers should be funded from microfiber.</h2><p>SP product report, ₹28,10,101 across 188 advertised SKUs, grouped by product family from the SKU name.</p></div>
+<div class="chart-box reveal"><div class="chart-title">Spend share vs sales share by product family, ROAS on right axis</div><div class="chart-wrap" style="height:180px"><canvas id="c_fam"></canvas></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Product family</th><th>SKUs</th><th>Spend</th><th>Spend %</th><th>Sales</th><th>Sales %</th><th>Orders</th><th>CVR</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Microfiber cloth</td><td>18</td><td>₹8,90,315</td><td>31.68%</td><td>₹36,09,393</td><td>25.53%</td><td>10,469</td><td>24.07%</td><td class="good">4.05x</td><td style="text-align:left">Cut bids on top two SKUs</td></tr><tr><td style="text-align:left">Bike and car covers</td><td>102</td><td>₹6,25,846</td><td>22.27%</td><td>₹44,53,619</td><td>31.51%</td><td>8,335</td><td>27.92%</td><td class="good">7.12x</td><td style="text-align:left">Fund from microfiber budget</td></tr><tr><td style="text-align:left">Riding gloves</td><td>18</td><td>₹5,23,534</td><td>18.63%</td><td>₹21,87,059</td><td>15.47%</td><td>3,510</td><td>14.35%</td><td class="good">4.18x</td><td style="text-align:left">Cut bids on top two SKUs</td></tr><tr><td style="text-align:left">Arm sleeves</td><td>12</td><td>₹2,98,779</td><td>10.63%</td><td>₹16,91,775</td><td>11.97%</td><td>3,445</td><td>24.42%</td><td class="good">5.66x</td><td style="text-align:left">Fund from microfiber budget</td></tr><tr><td style="text-align:left">Chain brush</td><td>1</td><td>₹1,73,350</td><td>6.17%</td><td>₹7,08,306</td><td>5.01%</td><td>2,130</td><td>24.31%</td><td class="good">4.09x</td><td style="text-align:left">Cut bids on top two SKUs</td></tr><tr><td style="text-align:left">Tyre inflator</td><td>6</td><td>₹1,63,559</td><td>5.82%</td><td>₹9,70,467</td><td>6.87%</td><td>665</td><td>10.84%</td><td class="good">5.93x</td><td style="text-align:left">Fund from microfiber budget</td></tr><tr><td style="text-align:left">Organizer</td><td>4</td><td>₹48,875</td><td>1.74%</td><td>₹1,24,572</td><td>0.88%</td><td>202</td><td>7.52%</td><td class="good">2.55x</td><td style="text-align:left">Consolidate into Discovery</td></tr><tr><td style="text-align:left">Car perfume</td><td>18</td><td>₹36,037</td><td>1.28%</td><td>₹2,25,889</td><td>1.60%</td><td>515</td><td>28.41%</td><td class="good">6.27x</td><td style="text-align:left">Test scale-up</td></tr><tr><td style="text-align:left">Other</td><td>6</td><td>₹27,518</td><td>0.98%</td><td>₹57,329</td><td>0.41%</td><td>75</td><td>5.90%</td><td class="good">2.08x</td><td style="text-align:left">Consolidate into Discovery</td></tr><tr><td style="text-align:left">Charger</td><td>3</td><td>₹22,288</td><td>0.79%</td><td>₹1,07,047</td><td>0.76%</td><td>197</td><td>18.89%</td><td class="good">4.80x</td><td style="text-align:left">Consolidate into Discovery</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Top SKUs by spend</th><th>Spend</th><th>Spend %</th><th>Sales</th><th>Sales %</th><th>Orders</th><th>CVR</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Autofy 250 GSM Microfiber Car Cleaning Cloth - Assorted…</td><td>₹2,73,531</td><td>9.73%</td><td>₹10,51,480</td><td>7.44%</td><td>3,742</td><td>26.70%</td><td class="good">3.84x</td><td style="text-align:left">Over-funded, cut bid</td></tr><tr><td style="text-align:left">Autofy Multipurpose Microfiber Car Cleaning Cloth (Pack…</td><td>₹2,16,076</td><td>7.69%</td><td>₹6,84,641</td><td>4.84%</td><td>2,231</td><td>21.95%</td><td class="good">3.17x</td><td style="text-align:left">Over-funded, cut bid</td></tr><tr><td style="text-align:left">Autofy Universal Motorcycle/Cycle Chain Cleaner Brush Fo…</td><td>₹1,73,350</td><td>6.17%</td><td>₹7,08,306</td><td>5.01%</td><td>2,130</td><td>24.31%</td><td class="good">4.09x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Autofy Fantom Bike Riding Black and Orange Gloves Knuckl…</td><td>₹1,62,806</td><td>5.79%</td><td>₹7,43,363</td><td>5.26%</td><td>1,223</td><td>15.89%</td><td class="good">4.57x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Autofy Universal Bike Cover Uv Protection and Dustproof…</td><td>₹1,44,109</td><td>5.13%</td><td>₹6,99,239</td><td>4.95%</td><td>1,989</td><td>28.48%</td><td class="good">4.85x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Autofy Multipurpose Microfiber Car Cleaning Cloth (Pack…</td><td>₹1,34,663</td><td>4.79%</td><td>₹7,89,736</td><td>5.59%</td><td>1,752</td><td>26.69%</td><td class="good">5.86x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Autofy Fantom Bike Riding Black and Orange Gloves Knuckl…</td><td>₹1,27,758</td><td>4.55%</td><td>₹4,78,460</td><td>3.38%</td><td>756</td><td>12.87%</td><td class="good">3.75x</td><td style="text-align:left">Over-funded, cut bid</td></tr><tr><td style="text-align:left">Autofy Pro-Fit 240 Gsm Unisex Arm Sleeves Uv Protection…</td><td>₹1,23,191</td><td>4.38%</td><td>₹6,72,804</td><td>4.76%</td><td>1,370</td><td>23.81%</td><td class="good">5.46x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Autofy Optimus Analog Car Tyre Inflator 150Psi With Emer…</td><td>₹1,19,059</td><td>4.24%</td><td>₹7,22,111</td><td>5.11%</td><td>537</td><td>11.88%</td><td class="good">6.07x</td><td style="text-align:left">Starved winner, add to Winners</td></tr><tr><td style="text-align:left">Autofy Multipurpose Microfiber Car Cleaning Cloth (Pack…</td><td>₹1,15,003</td><td>4.09%</td><td>₹4,65,202</td><td>3.29%</td><td>1,172</td><td>20.24%</td><td class="good">4.05x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Autofy Universal Uv Protection and Dustproof Bike Body C…</td><td>₹1,07,685</td><td>3.83%</td><td>₹7,17,120</td><td>5.07%</td><td>1,520</td><td>29.42%</td><td class="good">6.66x</td><td style="text-align:left">Starved winner, add to Winners</td></tr><tr><td style="text-align:left">Autofy Pro-Fit 240 Gsm Unisex Arm Sleeves Uv Protection…</td><td>₹1,05,940</td><td>3.77%</td><td>₹5,98,539</td><td>4.23%</td><td>1,221</td><td>24.00%</td><td class="good">5.65x</td><td style="text-align:left">Hold</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal">
+<div class="note"><strong>Where we cut:</strong> Microfiber cloth holds 31.68% of spend for 25.53% of sales at 4.05x. Its two largest SKUs, the 250 GSM assorted cloth and the 500 GSM pack of 2, are the two biggest spenders in the account and both sit below their own family average, which makes them the first bids to come down.</div>
+<div class="note"><strong>Where we fund:</strong> Bike and car covers hold 22.27% of spend for 31.51% of sales at 7.12x, the strongest large family in the account and the one the sales export shows growing. The cover SKUs are the first products into the new Winners campaign, funded by the microfiber bid cuts above rather than by new budget.</div>
+<div class="note"><strong>Where we consolidate:</strong> 132 of 188 advertised SKUs have under 10 orders each and hold ₹61,363 (2.18%). No single one is worth managing; together they are worth consolidating into the Discovery campaign so the tail stops drawing from the same budget as the winners. Organizer is the weakest family that clears the volume floor at 2.55x on ₹48,875.</div>
+<div class="note"><strong>Read every ROAS above with this caveat:</strong> 47.80% of Zepto ad orders land on a SKU other than the one advertised. The campaign reports split this as 15,693 same-SKU orders against 14,370 other-SKU orders. Family-level returns therefore include cross-sell earned by other families, and the microfiber-to-covers shift should be read as a rebalance rather than a clean swap.</div>
+<div class="note">Top three SKUs hold 23.59% of spend and 17.29% of sales, so the account is not hero-dependent and no single SKU carries the number. That is what makes the family-level shift above low-risk: nothing breaks if one bid is cut too far.</div></div>
+<h3 style="margin-bottom:var(--s4)">Where the orders actually land</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Format</th><th>Ad orders</th><th>Same SKU</th><th>Other SKU</th><th>Other-SKU share</th></tr></thead><tbody><tr><td style="text-align:left">Sponsored Products</td><td>29,543</td><td>15,521</td><td>14,022</td><td>47.46%</td></tr><tr><td style="text-align:left">Sponsored Brands</td><td>520</td><td>172</td><td>348</td><td>66.92%</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Product family</th><th>Spend</th><th>Ad orders</th><th>Same SKU</th><th>Other SKU</th><th>Other-SKU share</th></tr></thead><tbody><tr><td style="text-align:left">Microfiber cloth</td><td>₹8,90,315</td><td>10,469</td><td>6,737</td><td>3,732</td><td>35.65%</td></tr><tr><td style="text-align:left">Bike and car covers</td><td>₹6,25,846</td><td>8,335</td><td>4,283</td><td>4,052</td><td>48.61%</td></tr><tr><td style="text-align:left">Riding gloves</td><td>₹5,23,534</td><td>3,510</td><td>1,268</td><td>2,242</td><td>63.87%</td></tr><tr><td style="text-align:left">Arm sleeves</td><td>₹2,98,779</td><td>3,445</td><td>1,168</td><td>2,277</td><td>66.10%</td></tr><tr><td style="text-align:left">Chain brush</td><td>₹1,73,350</td><td>2,130</td><td>1,304</td><td>826</td><td>38.78%</td></tr><tr><td style="text-align:left">Tyre inflator</td><td>₹1,63,559</td><td>665</td><td>549</td><td>116</td><td>17.44%</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">Cross-sell is not evenly spread, and it runs against the intuition. Bike and car covers send <strong>48.61%</strong> of their orders to other SKUs while microfiber cloth sends 35.65%, with riding gloves and arm sleeves higher still. So the strongest family by measured ROAS is also the one earning the most credit for sales of other products, and the weaker family is the more self-contained of the two. That does not overturn the reallocation, but it does change how it is judged: after the shift, read total account sales and family sales share rather than the ROAS of either family, because moving budget between two families that feed each other will move both numbers.</div></div>
+</section>
+
+<section class="pane wrap" id="cities"><div class="section-head reveal"><span class="section-tag" style="color:var(--p1);">04 · Zepto · Cities and GMV</span>
+<h2>Chennai is the city to scale first: 16.43% of GMV on 11.07% of spend at 5.55x.</h2><p>SP city report (lifetime) against Zepto sales export, 1 Jun – 26 Aug 2026, ₹1.96 Cr GMV across 57 cities.</p></div>
+<div class="chart-2col reveal"><div class="chart-box"><div class="chart-title">Top 10 cities, SP spend share vs GMV share</div><div class="chart-wrap" style="height:180px"><canvas id="c_city"></canvas></div></div>
+<div class="chart-box"><div class="chart-title">Zepto GMV by month (₹ L) and GMV per day (₹ K)</div><div class="chart-wrap" style="height:180px"><canvas id="c_gmv"></canvas></div></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>City</th><th>SP spend</th><th>Spend %</th><th>SP sales</th><th>Orders</th><th>ROAS</th><th>GMV Jun–Aug</th><th>GMV %</th><th>GMV % − spend %</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Bengaluru</td><td>₹5,86,890</td><td>20.96%</td><td>₹32,49,991</td><td>6,927</td><td class="good">5.54x</td><td>₹49,34,651</td><td>25.14%</td><td>4.18%</td><td style="text-align:left">Scale first</td></tr><tr><td style="text-align:left">Hyderabad</td><td>₹3,86,532</td><td>13.80%</td><td>₹19,29,629</td><td>4,559</td><td class="good">4.99x</td><td>₹30,63,162</td><td>15.60%</td><td>1.80%</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Mumbai</td><td>₹3,40,541</td><td>12.16%</td><td>₹17,46,009</td><td>3,360</td><td class="good">5.13x</td><td>₹26,48,984</td><td>13.49%</td><td>1.33%</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Chennai</td><td>₹3,09,872</td><td>11.07%</td><td>₹17,18,827</td><td>3,997</td><td class="good">5.55x</td><td>₹32,26,009</td><td>16.43%</td><td>5.37%</td><td style="text-align:left">Scale first</td></tr><tr><td style="text-align:left">Delhi</td><td>₹2,94,873</td><td>10.53%</td><td>₹12,73,087</td><td>2,451</td><td class="good">4.32x</td><td>₹11,96,322</td><td>6.09%</td><td>-4.44%</td><td style="text-align:left">Pull back</td></tr><tr><td style="text-align:left">Pune</td><td>₹1,76,097</td><td>6.29%</td><td>₹10,41,917</td><td>1,999</td><td class="good">5.92x</td><td>₹12,53,602</td><td>6.39%</td><td>0.10%</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Noida</td><td>₹1,39,414</td><td>4.98%</td><td>₹6,53,223</td><td>1,287</td><td class="good">4.69x</td><td>₹6,25,761</td><td>3.19%</td><td>-1.79%</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Gurugram</td><td>₹1,38,615</td><td>4.95%</td><td>₹7,08,228</td><td>1,326</td><td class="good">5.11x</td><td>₹6,35,240</td><td>3.24%</td><td>-1.71%</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Kolkata</td><td>₹63,161</td><td>2.26%</td><td>₹2,36,198</td><td>496</td><td class="good">3.74x</td><td>₹3,80,711</td><td>1.94%</td><td>-0.32%</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Lucknow</td><td>₹80,313</td><td>2.87%</td><td>₹3,06,544</td><td>620</td><td class="good">3.82x</td><td>₹3,29,886</td><td>1.68%</td><td>-1.19%</td><td style="text-align:left">Hold</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal">
+<div class="note">The top five cities hold <strong>77.05%</strong> of GMV. Chennai is the clearest gap: 16.43% of GMV against 11.07% of SP spend, at 5.55x, above the SP average of 5.03x. Delhi is the reverse at 6.09% of GMV on 10.53% of spend and 4.32x, the weakest of the top six. Zepto exposes no city bid modifier in these exports, so we act on this through SKU selection, leading the Winners campaign with the covers and inflators that sell in Chennai and Hyderabad, and by requesting city controls from the account team.</div>
+<div class="note">Demand is growing, at 19.69% on GMV per day across the window, while the ad structure has stood still since February. That is why the restructure is worth doing now rather than after another quarter of it.</div>
+<div class="note">AutoGuys, the second brand in the same sales export, sells 20.91% of GMV (₹41,05,356) but appears in only 0 advertised SKUs and 7 keywords holding ₹1,354. A fifth of the GMV on this account is effectively unadvertised, and bringing those SKUs into the structure is a separate piece of work we should scope once the split is live.</div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>SKU with ≥ ₹1 L June GMV, steepest fall in GMV / day</th><th>Jun GMV</th><th>Jul GMV</th><th>Aug GMV</th><th>Aug vs Jun, per day</th></tr></thead><tbody><tr><td style="text-align:left">Autofy Fantom Bike Riding Black and Orange Gloves Knuckl…</td><td>₹1,50,984</td><td>₹1,18,131</td><td>₹66,405</td><td>-49.25%</td></tr><tr><td style="text-align:left">Autofy Fantom Bike Riding Black and Green Gloves Knuckle…</td><td>₹1,03,452</td><td>₹63,609</td><td>₹53,124</td><td>-40.75%</td></tr><tr><td style="text-align:left">Autofy Pro | Fit 240 GSM Unisex Arm Sleeves UV Protectio…</td><td>₹1,02,794</td><td>₹82,335</td><td>₹56,387</td><td>-36.71%</td></tr><tr><td style="text-align:left">AUTOGUYS De Fit 240 GSM Unisex Arm Sleeves | UV Protecti…</td><td>₹2,17,672</td><td>₹1,80,297</td><td>₹1,22,291</td><td>-35.18%</td></tr><tr><td style="text-align:left">Autofy Pro Fit 240 GSM Unisex Arm Sleeves | UV Protectio…</td><td>₹2,56,486</td><td>₹1,83,133</td><td>₹1,72,155</td><td>-22.55%</td></tr><tr><td style="text-align:left">Autoguys Majiko and Small Duster Combo Soft Microfiber C…</td><td>₹2,81,074</td><td>₹3,15,198</td><td>₹2,15,071</td><td>-11.71%</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">2 of the 19 SKUs that sold over ₹1 L in June are down more than 40% per day by August while the account total rose. On quick commerce a fall of that shape in a few SKUs while the rest grow points to stock or listing availability rather than demand. This is the one place where an ad lever is the wrong tool: we check dark-store stock first, and any bid decision on these SKUs waits until they are back in stock.</div></div>
+</section>
+
+<section class="pane wrap" id="waste"><div class="section-head reveal"><span class="section-tag" style="color:var(--p1);">05 · Zepto · Wasted Spend</span>
+<h2>Negatives are not the lever here. The recoverable spend is inside keywords that convert.</h2><p>SP keyword report, rows with zero orders.</p></div>
+<div class="callout"><div class="callout-label">Key finding</div><p>1,737 keywords produced no orders, but together they hold <strong>₹43,242</strong>, 1.86% of keyword spend, and none of them reached 100 clicks (the largest has 33). Negatives will not move this account. The money at stake is the ₹2,88,856 on 11 keywords that do convert but return under 2.00x, and the ₹4.81 L of SP spend that no keyword row accounts for.</p></div>
+<div class="chart-box reveal"><div class="chart-title">Zero-order keyword spend by campaign</div><div class="chart-wrap" style="height:150px"><canvas id="c_zero"></canvas></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Zero-order keyword</th><th>Campaign</th><th>Impr.</th><th>Clicks</th><th>Spend</th></tr></thead><tbody><tr><td style="text-align:left">pocha cloth</td><td style="text-align:left">Autofy | Low Visiblity Products | Feb</td><td>942</td><td>33</td><td>₹862</td></tr><tr><td style="text-align:left">gloves</td><td style="text-align:left">Autofy-19/11/2024-18:56</td><td>587</td><td>13</td><td>₹750</td></tr><tr><td style="text-align:left">helmet</td><td style="text-align:left">Autofy | Exact | Jan</td><td>1,904</td><td>14</td><td>₹646</td></tr><tr><td style="text-align:left">helmet</td><td style="text-align:left">Autofy-19/11/2024-18:56</td><td>2,263</td><td>17</td><td>₹591</td></tr><tr><td style="text-align:left">gloves</td><td style="text-align:left">Autofy | Exact | Jan</td><td>1,321</td><td>11</td><td>₹565</td></tr><tr><td style="text-align:left">helmet</td><td style="text-align:left">Autofy | CT | Jan</td><td>3,646</td><td>13</td><td>₹455</td></tr><tr><td style="text-align:left">sleeves</td><td style="text-align:left">Autofy-19/11/2024-18:56</td><td>201</td><td>7</td><td>₹450</td></tr><tr><td style="text-align:left">vacuum cleaner</td><td style="text-align:left">Autofy-19/11/2024-18:56</td><td>67</td><td>6</td><td>₹427</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="ia-grid reveal"><div class="ia-block"><div class="ia-label obs">Observations</div><ul><li>The largest zero-order row is <em>pocha cloth</em> at ₹862. Nothing in the tail is big enough to be a finding on its own.</li><li>Several zero-order rows duplicate converting keywords (<em>gloves</em>, <em>helmet</em>, <em>sleeves</em>): duplicates inside one campaign, not new waste.</li></ul></div>
+<div class="ia-block"><div class="ia-label action">Action Items</div><ul><li>Exact-negative <em>helmet</em> and <em>car freshener</em> in the Low Visibility campaign: both convert but return 0.73x and 0.37x, and there is no helmet or freshener SKU strong enough to justify the traffic.</li><li>Delete duplicate keyword rows so each phrase term has one owner; the survivor keeps the higher-order row's history.</li></ul></div></div>
+</section>
+
+<section class="pane wrap" id="plan"><div class="section-head reveal"><span class="section-tag" style="color:var(--p1);">06 · Zepto · Suggested Action Plan</span>
+<h2>Four free moves this week, then the split that unlocks everything else.</h2><p>Ordered by rupees at stake against effort. The account clears break-even, so budget reallocation and expansion are permitted after the structural fix.</p></div>
+<div class="priority-list reveal">
+<div class="priority-row"><span class="p-rank">1</span><div class="p-text"><strong>Exact-negative <em>helmet</em> and <em>car freshener</em> in Autofy | Low Visiblity Products | Feb.</strong> They hold ₹88,049 of lifetime spend for ₹57,394 of sales.<br><span style="color:var(--ink-faint);font-size:13px;">→ Releases that spend at constant volume; the clicks will not be rebought elsewhere because no Autofy SKU converts on those queries. Read clicks on both terms at 7 days (should be zero).</span></div></div>
+<div class="priority-row"><span class="p-rank">2</span><div class="p-text"><strong>Restart Oct_PCA_Autofy Bike (₹1,388/day) and Oct_PCA_Autofy Car_ (₹1,388/day) on phrase keywords only.</strong> They returned 4.26x and 17.53x when live; SB Phrase overall runs 4.84x against Broad at 1.47x.<br><span style="color:var(--ink-faint);font-size:13px;">→ Adds an upper-funnel format the account currently has switched off. Read orders and ROAS at 14 days; pause again if ROAS is under 2.00x on 10+ orders.</span></div></div>
+<div class="priority-row"><span class="p-rank">3</span><div class="p-text"><strong>Split Autofy | Low Visiblity Products | Feb into three campaigns.</strong> (a) <em>Winners</em>: the 26 keywords above 8.00x, bid seeded at half their own revenue per click (tyre inflator at ₹148, covers at ₹103), own daily budget of ₹2,656. (b) <em>Core</em>: the remaining 144 keywords with 10+ orders at the current bid. (c) <em>Discovery</em>: the 1,964 keywords under 10 orders at a ₹13 bid cap and ₹759/day. Add each promoted term as an exact negative in the source campaign.<br><span style="color:var(--ink-faint);font-size:13px;">→ Gives the ₹3.97 L of proven winners their own bid and budget instead of a share of one cap; unsized until the split has 14 days of data. Read spend split and orders/day per campaign at 14 days.</span></div></div>
+<div class="priority-row"><span class="p-rank">4</span><div class="p-text"><strong>Cap bids on the 11 converting keywords under 2.00x at half their revenue per click</strong> (the two <em>car</em> rows at ₹11, <em>care</em> at ₹13), done inside the Core campaign from item 3.<br><span style="color:var(--ink-faint);font-size:13px;">→ Moves ₹2,88,856 of spend from 1.11x toward 2.00x at constant CVR; click volume on those terms falls because a lower bid clears fewer auctions. Read CPC and orders/day at 14 days.</span></div></div>
+<div class="priority-row"><span class="p-rank">5</span><div class="p-text"><strong>Move ₹2.00 L of product budget from microfiber cloth SKUs to bike and car cover SKUs</strong> by removing the two largest microfiber SKUs (250 GSM assorted; 500 GSM pack of 2) from the Core campaign and adding the top five cover SKUs to the Winners campaign.<br><span style="color:var(--ink-faint);font-size:13px;">→ Moves budget from the family returning 4.05x to the one returning 7.12x, funded by the bid cuts in item 4 rather than by new spend. Read family-level spend and sales share at 30 days.</span></div></div>
+<div class="priority-row"><span class="p-rank">6</span><div class="p-text"><strong>Re-cut city budgets toward GMV.</strong> Zepto SP does not expose a city bid modifier in these exports; request city-level budget or bid controls from the Zepto account team, and until then add Chennai and Hyderabad SKUs first when scaling the Winners campaign.<br><span style="color:var(--ink-faint);font-size:13px;">→ Chennai sells 16.43% of GMV on 11.07% of spend at 5.55x; Delhi sells 6.09% on 10.53% at 4.32x. Unsized until a city lever exists.</span></div></div>
+<div class="priority-row"><span class="p-rank">7</span><div class="p-text"><strong>Check dark-store availability on the 2 SKUs in the decline table</strong> before any bid change on them.<br><span style="color:var(--ink-faint);font-size:13px;">→ A fall of over 40% per day in a handful of SKUs while GMV per day rose 19.69% is an availability signal. Read units sold per city at 7 days after restock.</span></div></div>
+<div class="priority-row"><span class="p-rank">8</span><div class="p-text"><strong>Request three exports from Zepto: a date-segmented campaign report, a placement breakdown, and search-term data.</strong><br><span style="color:var(--ink-faint);font-size:13px;">→ Unlocks month-on-month trend and TACOS against the ₹1.96 Cr of GMV; explains the ₹4.81 L of SP spend that no keyword row accounts for; and lets phrase keywords be harvested to exact.</span></div></div>
+</div></section>
+</div>
+<div class="platform-panel" id="panel-p2">
+
+<section class="pane wrap" id="az-summary"><div class="section-head reveal"><span class="section-tag" style="color:var(--p2);">01 · Amazon · MoM Summary</span>
+<h2>Spend is up 123.80% year on year and TACOS has more than doubled. Efficiency is the job here.</h2><p>Sponsored Products campaign report, 12 months from Aug 2025 to Jul 2026; Sponsored Brands and Sponsored Display cover 1 Jun – 26 Aug 2026 only. Amazon ASIN sales export, same 12 months, ₹3.74 Cr gross.</p></div>
+<div class="stat-grid stat-grid-5 reveal"><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">Ad spend</div><div class="stat-value ">₹51,41,909</div><div class="stat-sub">SP + SB + SD</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">Ad sales</div><div class="stat-value ">₹2,78,52,075</div><div class="stat-sub">attributed</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">ROAS</div><div class="stat-value good">5.42x</div><div class="stat-sub">break-even 1.00x</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">ACOS</div><div class="stat-value good">18.46%</div><div class="stat-sub">spend ÷ ad sales</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">TACOS</div><div class="stat-value ">13.32%</div><div class="stat-sub">SP spend ÷ gross sales</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">Orders</div><div class="stat-value ">43,716</div><div class="stat-sub">ad-attributed</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">CVR</div><div class="stat-value ">6.59%</div><div class="stat-sub">orders ÷ clicks</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">Actual CPC</div><div class="stat-value ">₹8</div><div class="stat-sub">SP, effective</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">Revenue per click</div><div class="stat-value good">₹42</div><div class="stat-sub">SP bid ceiling at 1.00x</div></div><div class="stat-card" style="--card-accent:var(--p2)"><div class="stat-label">Cost per order</div><div class="stat-value ">₹118</div><div class="stat-sub">AOV ₹637</div></div></div>
+<h3 style="margin-bottom:var(--s4)">Account summary by format</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Format</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Orders</th><th>CVR</th><th>Ad Spend</th><th>Ad Sales</th><th>ACOS</th></tr></thead><tbody><tr><td style="text-align:left">Sponsored Products (Aug 25 – Jul 26)</td><td>10,16,64,353</td><td>6,47,161</td><td>0.64%</td><td>42,659</td><td>6.59%</td><td>₹49,81,488</td><td>₹2,71,63,423</td><td class="good">18.34%</td></tr><tr><td style="text-align:left">Sponsored Brands (Jun – Aug 26)</td><td>3,07,113</td><td>1,228</td><td>0.40%</td><td>77</td><td>6.27%</td><td>₹6,227</td><td>₹35,962</td><td class="good">17.32%</td></tr><tr><td style="text-align:left">Sponsored Display (Jun – Aug 26)</td><td>98,60,617</td><td>14,482</td><td>0.15%</td><td>980</td><td>6.77%</td><td>₹1,54,193</td><td>₹6,52,690</td><td class="good">23.62%</td></tr><tr class="total"><td style="text-align:left">Total, as supplied</td><td>11,18,32,083</td><td>6,62,871</td><td>0.59%</td><td>43,716</td><td>6.59%</td><td>₹51,41,909</td><td>₹2,78,52,075</td><td class="good">18.46%</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<h3 style="margin-bottom:var(--s4)">Month on month, 12 months audited</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Month</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Orders</th><th>CVR</th><th>Ad Spend</th><th>Ad Sales</th><th>ACOS</th><th>TACOS</th></tr></thead><tbody><tr><td style="text-align:left">Aug 25</td><td>55,08,568</td><td>32,189</td><td>0.58%</td><td>2,176</td><td>6.76%</td><td>₹2,44,341</td><td>₹9,19,685</td><td class="good">26.57%</td><td>7.46%</td></tr><tr><td style="text-align:left">Sep 25</td><td>1,44,13,267</td><td>77,263</td><td>0.54%</td><td>5,959</td><td>7.71%</td><td>₹6,17,170</td><td>₹26,85,750</td><td class="good">22.98%</td><td>16.35%</td></tr><tr><td style="text-align:left">Oct 25</td><td>87,36,115</td><td>55,685</td><td>0.64%</td><td>4,113</td><td>7.39%</td><td>₹4,19,499</td><td>₹17,82,053</td><td class="good">23.54%</td><td>8.57%</td></tr><tr><td style="text-align:left">Nov 25</td><td>67,47,751</td><td>42,270</td><td>0.63%</td><td>2,471</td><td>5.85%</td><td>₹2,45,887</td><td>₹16,67,182</td><td class="good">14.75%</td><td>8.76%</td></tr><tr><td style="text-align:left">Dec 25</td><td>1,36,24,105</td><td>44,620</td><td>0.33%</td><td>2,698</td><td>6.05%</td><td>₹2,76,195</td><td>₹15,00,437</td><td class="good">18.41%</td><td>11.45%</td></tr><tr><td style="text-align:left">Jan 26</td><td>75,01,699</td><td>51,471</td><td>0.69%</td><td>3,056</td><td>5.94%</td><td>₹3,76,924</td><td>₹19,71,210</td><td class="good">19.12%</td><td>14.75%</td></tr><tr><td style="text-align:left">Feb 26</td><td>56,79,159</td><td>36,805</td><td>0.65%</td><td>2,222</td><td>6.04%</td><td>₹3,51,459</td><td>₹13,75,228</td><td class="good">25.56%</td><td>15.50%</td></tr><tr><td style="text-align:left">Mar 26</td><td>1,04,25,093</td><td>66,824</td><td>0.64%</td><td>4,547</td><td>6.80%</td><td>₹4,76,040</td><td>₹28,94,828</td><td class="good">16.44%</td><td>16.55%</td></tr><tr><td style="text-align:left">Apr 26</td><td>88,60,977</td><td>64,997</td><td>0.73%</td><td>4,861</td><td>7.48%</td><td>₹4,89,909</td><td>₹30,14,208</td><td class="good">16.25%</td><td>15.71%</td></tr><tr><td style="text-align:left">May 26</td><td>68,65,198</td><td>59,103</td><td>0.86%</td><td>3,825</td><td>6.47%</td><td>₹4,79,712</td><td>₹33,97,969</td><td class="good">14.12%</td><td>15.85%</td></tr><tr><td style="text-align:left">Jun 26</td><td>73,54,476</td><td>63,304</td><td>0.86%</td><td>3,331</td><td>5.26%</td><td>₹5,00,846</td><td>₹29,89,521</td><td class="good">16.75%</td><td>18.62%</td></tr><tr><td style="text-align:left">Jul 26</td><td>59,47,945</td><td>52,630</td><td>0.88%</td><td>3,400</td><td>6.46%</td><td>₹5,03,507</td><td>₹29,65,351</td><td class="good">16.98%</td><td>13.63%</td></tr><tr class="total"><td style="text-align:left">Total, 12 months</td><td>10,16,64,353</td><td>6,47,161</td><td>0.64%</td><td>42,659</td><td>6.59%</td><td>₹49,81,488</td><td>₹2,71,63,423</td><td class="good">18.34%</td><td>13.32%</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="chart-2col reveal"><div class="chart-box"><div class="chart-title">SP spend and ad sales by month (₹ L), ACOS on right axis</div><div class="chart-wrap" style="height:190px"><canvas id="a_mom"></canvas></div></div>
+<div class="chart-box"><div class="chart-title">TACOS by month, SP spend as % of Autofy gross sales</div><div class="chart-wrap" style="height:190px"><canvas id="a_tacos"></canvas></div></div></div>
+<div class="chart-box reveal"><div class="chart-title">Cost inflation: CPM and CPC by month (₹)</div><div class="chart-wrap" style="height:180px"><canvas id="a_cost"></canvas></div></div>
+<div class="note-list reveal"><div class="note"><strong>The auction got more expensive faster than the account got worse.</strong> CPM rose from ₹44 to ₹85, up <strong>90.85%</strong>, while CPC rose only 26.03% (₹8 to ₹10). That split matters: impressions are costing far more, but each click costs only a little more, so rising TACOS is being driven mainly by the price of visibility rather than by a collapse in conversion. It also means bid cuts alone will not restore last year's TACOS — the cost floor has moved, and the response has to come from targeting precision and from the funnel work below.</div></div>
+<div class="note-list reveal">
+<div class="note">TACOS went from 7.46% in Aug 2025 to 18.62% in Jun 2026 and <strong>13.63%</strong> in Jul 2026. The account is buying a larger share of its own sales than it was a year ago, and that ratio is the single number to hold the next quarter against.</div>
+<div class="note"><strong>Delivery stopped on 24 July across the account.</strong> 82 of the 92 live campaigns last delivered on the same day, holding 92% of July spend, with the remainder stopping on the 26th. Simultaneous stops on that scale are not campaign churn — they point to a budget cap, a billing failure or a bulk pause. Until 24 July the account was spending ₹20,979 a day against ₹16,695 in June, so it was accelerating, not winding down. Sales did not follow it down: July was the year's biggest month at ₹36,93,975, carried organically through the final week. Worth confirming what happened in the console before the next budget is set.</div>
+<div class="note">Against last year the same campaigns spent ₹22,25,837, so spend is up <strong>123.80%</strong> year on year. ACOS on ad sales alone stayed healthy across the year, so this is not a bidding failure: it is more spend chasing the same demand, and section 05 shows where that spend goes.</div>
+<div class="note"><strong>Read TACOS as an upper bound.</strong> 55 of the 110 advertised ASINs (58.70% of product-level spend) do not appear in the Autofy brand sales export at all — they are AutoGuys and newer listings. Their spend sits in the numerator while their sales are missing from the denominator. The trend across months is unaffected because the gap applies to every month equally.</div></div>
+</section>
+
+<section class="pane wrap" id="az-campaigns"><div class="section-head reveal"><span class="section-tag" style="color:var(--p2);">02 · Amazon · Campaign Performance</span>
+<h2>Up-and-down bidding returns 8.65x against 4.82x on down-only, which holds ₹39,57,103.</h2><p>SP campaign report, 12 months, by portfolio, targeting type and bidding strategy.</p></div>
+<div class="chart-2col reveal"><div class="chart-box"><div class="chart-title">Top portfolios by spend, ROAS</div><div class="chart-wrap" style="height:190px"><canvas id="a_port"></canvas></div></div>
+<div class="chart-box"><div class="chart-title">Spend share by bidding strategy, ROAS on right axis</div><div class="chart-wrap" style="height:190px"><canvas id="a_bid"></canvas></div></div></div>
+<h3 style="margin-bottom:var(--s4)">Bidding strategy</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Bidding strategy</th><th>Campaigns</th><th>Spend</th><th>Spend %</th><th>Sales</th><th>Orders</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Dynamic bids - down only</td><td>122</td><td>₹39,57,103</td><td>79.44%</td><td>₹1,90,57,588</td><td>36,352</td><td class="good">4.82x</td><td style="text-align:left">Test up-and-down</td></tr><tr><td style="text-align:left">Dynamic bids – up and down</td><td>35</td><td>₹8,72,194</td><td>17.51%</td><td>₹75,43,125</td><td>5,824</td><td class="good">8.65x</td><td style="text-align:left">Migrate winners here</td></tr><tr><td style="text-align:left">Fixed bids</td><td>16</td><td>₹1,52,191</td><td>3.06%</td><td>₹5,62,710</td><td>483</td><td class="good">3.70x</td><td style="text-align:left">Test up-and-down</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<h3 style="margin-bottom:var(--s4)">Targeting type</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Targeting type</th><th>Campaigns</th><th>Spend</th><th>Spend %</th><th>Clicks</th><th>Orders</th><th>CVR</th><th>Sales</th><th>ROAS</th></tr></thead><tbody><tr><td style="text-align:left">Automatic targeting</td><td>28</td><td>₹10,65,221</td><td>21.38%</td><td>2,39,994</td><td>10,655</td><td>4.44%</td><td>₹44,87,879</td><td class="good">4.21x</td></tr><tr><td style="text-align:left">Manual targeting</td><td>145</td><td>₹39,16,267</td><td>78.62%</td><td>4,07,167</td><td>32,004</td><td>7.86%</td><td>₹2,26,75,544</td><td class="good">5.79x</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<h3 style="margin-bottom:var(--s4)">Portfolios</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Portfolio</th><th>Campaigns</th><th>Spend</th><th>Spend %</th><th>Sales</th><th>Orders</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">SC | Bike Cover |</td><td>29</td><td>₹16,37,881</td><td>32.88%</td><td>₹74,48,782</td><td>19,341</td><td class="good">4.55x</td><td style="text-align:left">Merge duplicate portfolio</td></tr><tr><td style="text-align:left">SC | Car Vacuum Cleaners</td><td>9</td><td>₹5,86,637</td><td>11.78%</td><td>₹67,70,598</td><td>2,694</td><td class="good">11.54x</td><td style="text-align:left">Scale</td></tr><tr><td style="text-align:left">SC | Tyre Inflators |</td><td>11</td><td>₹5,43,539</td><td>10.91%</td><td>₹27,09,855</td><td>1,857</td><td class="good">4.99x</td><td style="text-align:left">Merge duplicate portfolio</td></tr><tr><td style="text-align:left">SC | Lock</td><td>7</td><td>₹3,54,827</td><td>7.12%</td><td>₹16,32,857</td><td>6,408</td><td class="good">4.60x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">No Portfolio</td><td>9</td><td>₹3,07,174</td><td>6.17%</td><td>₹21,10,013</td><td>509</td><td class="good">6.87x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | Carplay</td><td>6</td><td>₹2,22,983</td><td>4.48%</td><td>₹10,45,628</td><td>300</td><td class="good">4.69x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | Cleaning Brush</td><td>2</td><td>₹1,77,545</td><td>3.56%</td><td>₹5,02,836</td><td>2,848</td><td class="good">2.83x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | Face Mask</td><td>5</td><td>₹1,64,900</td><td>3.31%</td><td>₹5,35,874</td><td>2,362</td><td class="good">3.25x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | Tyre Inflators</td><td>3</td><td>₹1,62,044</td><td>3.25%</td><td>₹6,82,012</td><td>293</td><td class="good">4.21x</td><td style="text-align:left">Merge duplicate portfolio</td></tr><tr><td style="text-align:left">SC | Nighthawk Light</td><td>1</td><td>₹1,54,480</td><td>3.10%</td><td>₹7,24,654</td><td>625</td><td class="good">4.69x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | Knee Guard</td><td>2</td><td>₹1,20,227</td><td>2.41%</td><td>₹5,30,394</td><td>658</td><td class="good">4.41x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | Bike Mobile Holder</td><td>4</td><td>₹1,04,883</td><td>2.11%</td><td>₹3,33,543</td><td>1,283</td><td class="good">3.18x</td><td style="text-align:left">Hold</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="obs-list reveal">
+<div class="obs-item"><div class="obs-num">01</div><div class="obs-body"><h3>Moving budget to up-and-down bidding is the largest single lever on Amazon.</h3><p>Down-only holds ₹39,57,103 at 4.82x; up-and-down holds ₹8,72,194 at 8.65x. Amazon only raises a bid under up-and-down when it predicts a conversion, so the gap is the algorithm being allowed to work. Migrate the strongest down-only campaigns one portfolio at a time and read ACOS at 14 days before moving the next.</p></div></div>
+<div class="obs-item"><div class="obs-num">02</div><div class="obs-body"><h3>Two portfolios are named <em>SC | Bike Cover</em> and one of them loses money.</h3><p>The trailing-pipe version holds 29 campaigns at 4.55x; the other holds 13 campaigns and ₹49,550 at <strong>0.91x</strong>, below break-even. Same product, two homes, and budget decisions made in one are invisible in the other. Merge them so bike covers are governed in one place.</p></div></div>
+<div class="obs-item"><div class="obs-num">03</div><div class="obs-body"><h3>4 live campaigns return under 2.00x on ₹1,02,677.</h3><p>Across Jun–Jul they returned ₹1,78,932 (1.74x), 10.22% of recent SP spend. They cluster in LED headlights, CarPlay and jump starters — categories where Autofy is bidding against established brands and section 06 shows the queries returning nothing.</p></div></div>
+</div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Campaign, Jun–Jul 2026</th><th>Status</th><th>Budget</th><th>Impr.</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">SC | SP | Phrase gen kwt | Bike covers</td><td style="text-align:left">Enabled</td><td>₹3,000</td><td>8,58,081</td><td>9,753</td><td>₹1,08,632</td><td>1,119</td><td>₹4,62,121</td><td class="good">4.25x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | Comp_ASIN_Trgt | Storm 3 vacuum</td><td style="text-align:left">Enabled</td><td>₹2,800</td><td>2,86,763</td><td>2,746</td><td>₹68,448</td><td>217</td><td>₹5,87,371</td><td class="good">8.58x</td><td style="text-align:left">Raise budget</td></tr><tr><td style="text-align:left">SC | SP | Auto | LED headlight</td><td style="text-align:left">Enabled</td><td>₹2,500</td><td>7,40,704</td><td>6,668</td><td>₹58,751</td><td>34</td><td>₹1,16,597</td><td class="good">1.98x</td><td style="text-align:left">Cut, below 2.00x</td></tr><tr><td style="text-align:left">SC | SP | Phrase gen kwt | Cape Bike cover</td><td style="text-align:left">Enabled</td><td>₹1,500</td><td>3,82,640</td><td>4,977</td><td>₹48,810</td><td>719</td><td>₹3,46,574</td><td class="good">7.10x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | Exact gen kwt | Cape bike covers</td><td style="text-align:left">Enabled</td><td>₹2,800</td><td>2,05,524</td><td>1,708</td><td>₹45,167</td><td>240</td><td>₹1,15,489</td><td class="good">2.56x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | Broad gen kwt | Dusto vacuum</td><td style="text-align:left">Enabled</td><td>₹1,500</td><td>7,45,242</td><td>3,217</td><td>₹42,203</td><td>181</td><td>₹5,21,452</td><td class="good">12.36x</td><td style="text-align:left">Raise budget</td></tr><tr><td style="text-align:left">SC | SP | Comp ASIN tar | volt X</td><td style="text-align:left">Enabled</td><td>₹2,500</td><td>84,599</td><td>1,351</td><td>₹41,811</td><td>36</td><td>₹1,31,569</td><td class="good">3.15x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | Cat tar | LED headlight</td><td style="text-align:left">Enabled</td><td>₹2,500</td><td>4,29,971</td><td>4,813</td><td>₹39,946</td><td>22</td><td>₹85,985</td><td class="good">2.15x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | category targeting | carplay</td><td style="text-align:left">Enabled</td><td>₹2,500</td><td>2,80,941</td><td>2,569</td><td>₹36,218</td><td>23</td><td>₹52,342</td><td class="ok">1.45x</td><td style="text-align:left">Cut, below 2.00x</td></tr><tr><td style="text-align:left">SC | SP | Category_Trgt | bike covers</td><td style="text-align:left">Enabled</td><td>₹1,500</td><td>2,43,325</td><td>3,757</td><td>₹31,478</td><td>460</td><td>₹1,93,370</td><td class="good">6.14x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | Cat tar | Motoplay</td><td style="text-align:left">Enabled</td><td>₹1,500</td><td>1,51,598</td><td>7,621</td><td>₹31,392</td><td>72</td><td>₹4,38,435</td><td class="good">13.97x</td><td style="text-align:left">Raise budget</td></tr><tr><td style="text-align:left">SC | SP | Comp ASIN tar | LED headlight</td><td style="text-align:left">Enabled</td><td>₹1,500</td><td>1,74,608</td><td>3,199</td><td>₹29,341</td><td>17</td><td>₹67,852</td><td class="good">2.31x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | Cat tar | Cape bike covers</td><td style="text-align:left">Enabled</td><td>₹1,500</td><td>5,12,957</td><td>3,550</td><td>₹27,991</td><td>433</td><td>₹2,05,282</td><td class="good">7.33x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">SC | SP | Comp ASIN tar | Bike covers BSR 1</td><td style="text-align:left">Enabled</td><td>₹1,500</td><td>1,29,636</td><td>1,908</td><td>₹26,152</td><td>227</td><td>₹60,008</td><td class="good">2.29x</td><td style="text-align:left">Hold</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+</section>
+
+<section class="pane wrap" id="az-funnel"><div class="section-head reveal"><span class="section-tag" style="color:var(--p2);">03 · Amazon · Funnel Coverage &amp; New-to-Brand</span>
+<h2>Display buys new customers at 87.65% new-to-brand, and is scored on the wrong metric.</h2><p>SB and SD campaign reports, 1 Jun – 26 Aug 2026, using the new-to-brand and long-term sales columns; SP campaign report for the performance layer.</p></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Funnel stage</th><th>Format</th><th>Spend</th><th>Spend %</th><th>Orders</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Awareness</td><td style="text-align:left">Sponsored Brands</td><td>₹6,227</td><td>0.12%</td><td>77</td><td>₹35,962</td><td class="good">5.77x</td><td style="text-align:left">Underfunded, scale</td></tr><tr><td style="text-align:left">Consideration</td><td style="text-align:left">Sponsored Display</td><td>₹1,30,537</td><td>2.54%</td><td>461</td><td>₹4,24,068</td><td class="good">3.25x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Performance</td><td style="text-align:left">Sponsored Products</td><td>₹49,81,488</td><td>96.88%</td><td>42,659</td><td>₹2,71,63,423</td><td class="good">5.45x</td><td style="text-align:left">Rebalance out</td></tr><tr><td style="text-align:left">Retention</td><td style="text-align:left">Sponsored Display</td><td>₹23,656</td><td>0.46%</td><td>519</td><td>₹2,28,622</td><td class="good">9.66x</td><td style="text-align:left">Hold</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="chart-2col reveal"><div class="chart-box"><div class="chart-title">Spend share by funnel stage, ROAS on right axis</div><div class="chart-wrap" style="height:180px"><canvas id="a_fun"></canvas></div></div>
+<div class="chart-box"><div class="chart-title">Display and Brands: 14-day vs long-term ROAS</div><div class="chart-wrap" style="height:180px"><canvas id="a_lt"></canvas></div></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Format</th><th>Spend</th><th>Orders</th><th>New-to-brand orders</th><th>NTB share</th><th>Add to cart</th><th>Detail page views</th><th>Branded searches</th><th>14-day ROAS</th><th>Long-term ROAS</th><th>Long-term lift</th></tr></thead><tbody><tr><td style="text-align:left">Sponsored Brands</td><td>₹6,227</td><td>77</td><td>68</td><td>88.31%</td><td>173</td><td>1,936</td><td>218</td><td>5.77x</td><td class="good">5.86x</td><td style="text-align:left">1.56%</td></tr><tr><td style="text-align:left">Sponsored Display</td><td>₹1,54,193</td><td>980</td><td>859</td><td>87.65%</td><td>2,389</td><td>36,719</td><td>1,076</td><td>4.23x</td><td class="good">5.04x</td><td style="text-align:left">19.12%</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="obs-list reveal">
+<div class="obs-item"><div class="obs-num">01</div><div class="obs-body"><h3>Sponsored Display is an acquisition channel being judged as a performance one.</h3><p><strong>87.65%</strong> of Display orders come from shoppers new to the brand, and its long-term sales of ₹7,77,475 exceed the ₹6,52,690 credited at 14 days. On long-term sales Display returns <strong>5.04x</strong> against 4.23x on the attributed window. Read against the 14-day number alone it looks like the weakest format; read against what it actually brings in, it is the account's customer-acquisition engine on ₹1,54,193 of spend.</p></div></div>
+<div class="obs-item"><div class="obs-num">02</div><div class="obs-body"><h3>Sponsored Brands does the same job at 88.31% new-to-brand and 5.86x long-term, on almost no money.</h3><p>SB holds a rounding error of the budget. Both upper-funnel formats are working and neither is funded.</p></div></div>
+<div class="obs-item"><div class="obs-num">03</div><div class="obs-body"><h3>96.88% of Amazon spend sits in the performance layer; 3.12% covers everything else.</h3><p>Awareness, consideration and retention share what is left. An account this concentrated on bottom-funnel conversion is buying demand it already has, which is consistent with TACOS climbing while sales stay flat. The rebalance does not need new budget — it needs the negatives from section 05 redirected into Display and Brands.</p></div></div>
+</div>
+</section>
+
+<section class="pane wrap" id="az-targeting"><div class="section-head reveal"><span class="section-tag" style="color:var(--p2);">04 · Amazon · Targeting Performance</span>
+<h2>Brand targets return 30.62x on 0.41% of targeting spend.</h2><p>SP targeting report, ₹10,04,353 across 1 Jun – 7 Aug 2026; category keyword export for share of voice.</p></div>
+<h3 style="margin-bottom:var(--s4)">Brand vs non-brand</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Segment</th><th>Targets</th><th>Spend</th><th>Spend %</th><th>Sales</th><th>Orders</th><th>CVR</th><th>Cost / order</th><th>ROAS</th></tr></thead><tbody><tr><td style="text-align:left">Brand (autofy / autoguys)</td><td>13</td><td>₹4,075</td><td>0.41%</td><td>₹1,24,772</td><td>83</td><td>13.72%</td><td>₹49</td><td class="good">30.62x</td></tr><tr><td style="text-align:left">Non-brand</td><td>1206</td><td>₹10,00,278</td><td>99.59%</td><td>₹58,30,100</td><td>6,648</td><td>5.76%</td><td>₹150</td><td class="good">5.83x</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">Thirteen brand targets hold <strong>0.41%</strong> of targeting spend and return 30.62x against 5.83x on non-brand. Competitors bidding on <em>autofy</em> pay less to reach an Autofy shopper than Autofy does. This is the cheapest fix in either account: fund brand defence to the point where impression share stops rising, then stop.</div></div>
+<h3 style="margin-bottom:var(--s4)">Match type</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Match type</th><th>Targets</th><th>Spend</th><th>Spend %</th><th>Clicks</th><th>Orders</th><th>CVR</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Auto / product and category</td><td>317</td><td>₹6,24,346</td><td>62.16%</td><td>78,261</td><td>3,484</td><td>4.45%</td><td>₹35,31,550</td><td class="good">5.66x</td><td style="text-align:left">Harvest winners to exact</td></tr><tr><td style="text-align:left">PHRASE</td><td>738</td><td>₹2,95,858</td><td>29.46%</td><td>31,349</td><td>2,707</td><td>8.64%</td><td>₹19,68,941</td><td class="good">6.66x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">EXACT</td><td>113</td><td>₹72,414</td><td>7.21%</td><td>4,813</td><td>446</td><td>9.27%</td><td>₹3,39,673</td><td class="good">4.69x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">BROAD</td><td>51</td><td>₹11,736</td><td>1.17%</td><td>1,511</td><td>94</td><td>6.22%</td><td>₹1,14,709</td><td class="good">9.77x</td><td style="text-align:left">Scale</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="chart-2col reveal"><div class="chart-box"><div class="chart-title">Spend share by match type, ROAS on right axis</div><div class="chart-wrap" style="height:180px"><canvas id="a_mt"></canvas></div></div>
+<div class="chart-box"><div class="chart-title">Top targets by spend, ROAS</div><div class="chart-wrap" style="height:180px"><canvas id="a_tgt"></canvas></div></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Target</th><th>Match</th><th>Impr.</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">bike covers</td><td style="text-align:left">PHRASE</td><td>8,96,068</td><td>10,582</td><td>₹1,13,017</td><td>1,213</td><td>₹5,08,678</td><td class="good">4.50x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">close-match</td><td style="text-align:left">-</td><td>12,60,327</td><td>11,645</td><td>₹82,063</td><td>409</td><td>₹2,78,775</td><td class="good">3.40x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">category=Motorcycle Covers</td><td style="text-align:left">-</td><td>9,73,029</td><td>8,892</td><td>₹72,081</td><td>1,036</td><td>₹4,47,246</td><td class="good">6.20x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">bike cover for rain and sun</td><td style="text-align:left">EXACT</td><td>2,91,303</td><td>1,999</td><td>₹49,153</td><td>252</td><td>₹1,26,774</td><td class="good">2.58x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">asin=B07VQ1VT1P</td><td style="text-align:left">-</td><td>1,55,632</td><td>1,504</td><td>₹41,729</td><td>105</td><td>₹2,85,475</td><td class="good">6.84x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">category=Automobile Headlight Bulbs</td><td style="text-align:left">-</td><td>4,29,971</td><td>4,813</td><td>₹39,946</td><td>22</td><td>₹85,985</td><td class="good">2.15x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">category=Car Digital Media Receivers</td><td style="text-align:left">-</td><td>2,80,941</td><td>2,569</td><td>₹36,218</td><td>23</td><td>₹52,342</td><td class="ok">1.45x</td><td style="text-align:left">Cut, below 2.00x</td></tr><tr><td style="text-align:left">category=Motorcycle GPS</td><td style="text-align:left">-</td><td>1,51,598</td><td>7,621</td><td>₹31,392</td><td>72</td><td>₹4,38,435</td><td class="good">13.97x</td><td style="text-align:left">Raise bid</td></tr><tr><td style="text-align:left">vacuum cleaner car</td><td style="text-align:left">PHRASE</td><td>5,72,189</td><td>2,301</td><td>₹31,265</td><td>116</td><td>₹3,27,764</td><td class="good">10.48x</td><td style="text-align:left">Raise bid</td></tr><tr><td style="text-align:left">asin=B0CYXKHL7Q</td><td style="text-align:left">-</td><td>36,154</td><td>897</td><td>₹30,833</td><td>25</td><td>₹92,239</td><td class="good">2.99x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">bike cover</td><td style="text-align:left">PHRASE</td><td>2,79,911</td><td>3,391</td><td>₹29,033</td><td>463</td><td>₹2,19,317</td><td class="good">7.55x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">keyword-group=Keywords related to your product category</td><td style="text-align:left">-</td><td>2,77,325</td><td>2,218</td><td>₹24,702</td><td>209</td><td>₹52,636</td><td class="good">2.13x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">jump starter</td><td style="text-align:left">PHRASE</td><td>2,89,520</td><td>1,613</td><td>₹23,432</td><td>20</td><td>₹80,107</td><td class="good">3.42x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">asin=B08P61HXSX</td><td style="text-align:left">-</td><td>1,64,614</td><td>1,870</td><td>₹22,783</td><td>209</td><td>₹72,824</td><td class="good">3.20x</td><td style="text-align:left">Hold</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<h3 style="margin-bottom:var(--s4)">Inside auto and product/category targeting</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Sub-type</th><th>Targets</th><th>Spend</th><th>Spend %</th><th>Clicks</th><th>Orders</th><th>CVR</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">Competitor ASIN targeting</td><td>246</td><td>₹2,41,233</td><td>38.64%</td><td>18,073</td><td>1,152</td><td>6.37%</td><td>₹13,40,026</td><td class="good">5.55x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Category targeting</td><td>20</td><td>₹2,30,316</td><td>36.89%</td><td>30,112</td><td>1,491</td><td>4.95%</td><td>₹15,71,227</td><td class="good">6.82x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">Close Match</td><td>12</td><td>₹82,063</td><td>13.14%</td><td>11,645</td><td>409</td><td>3.51%</td><td>₹2,78,775</td><td class="good">3.40x</td><td style="text-align:left">Cut bid, weakest bucket</td></tr><tr><td style="text-align:left">Keyword group</td><td>1</td><td>₹24,702</td><td>3.96%</td><td>2,218</td><td>209</td><td>9.42%</td><td>₹52,636</td><td class="good">2.13x</td><td style="text-align:left">Cut bid, weakest bucket</td></tr><tr><td style="text-align:left">Loose Match</td><td>13</td><td>₹20,024</td><td>3.21%</td><td>6,869</td><td>99</td><td>1.44%</td><td>₹1,20,165</td><td class="good">6.00x</td><td style="text-align:left">Harvest to exact</td></tr><tr><td style="text-align:left">Substitutes</td><td>12</td><td>₹19,326</td><td>3.10%</td><td>7,338</td><td>76</td><td>1.04%</td><td>₹1,27,449</td><td class="good">6.59x</td><td style="text-align:left">Harvest to exact</td></tr><tr><td style="text-align:left">Complements</td><td>13</td><td>₹6,681</td><td>1.07%</td><td>2,006</td><td>48</td><td>2.39%</td><td>₹41,272</td><td class="good">6.18x</td><td style="text-align:left">Harvest to exact</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">The single "auto and product/category" row above hides the account's weakest large bucket. Split out, <strong>close match returns 3.40x on ₹82,063</strong>, while loose match, substitutes and complements together return 6.28x on ₹46,031. Close match holds 1.78 times their combined spend at roughly half their return, so it is the first auto bucket to have its bid cut and its converting queries harvested to exact.</div></div>
+<h3 style="margin-bottom:var(--s4)">Top-of-search share</h3>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Proven target below 5% top-of-search share</th><th>Match</th><th>Spend</th><th>Orders</th><th>Sales</th><th>ROAS</th><th>Top-of-search share</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">category=Motorcycle Covers</td><td style="text-align:left">-</td><td>₹72,081</td><td>1,036</td><td>₹4,47,246</td><td class="good">6.20x</td><td>0.89%</td><td style="text-align:left">Raise bid for top-of-search</td></tr><tr><td style="text-align:left">vacuum cleaner car</td><td style="text-align:left">PHRASE</td><td>₹31,265</td><td>116</td><td>₹3,27,764</td><td class="good">10.48x</td><td>0.23%</td><td style="text-align:left">Raise bid for top-of-search</td></tr><tr><td style="text-align:left">bike cover</td><td style="text-align:left">PHRASE</td><td>₹29,033</td><td>463</td><td>₹2,19,317</td><td class="good">7.55x</td><td>0.44%</td><td style="text-align:left">Raise bid for top-of-search</td></tr><tr><td style="text-align:left">loose-match</td><td style="text-align:left">-</td><td>₹20,024</td><td>99</td><td>₹1,20,165</td><td class="good">6.00x</td><td>0.41%</td><td style="text-align:left">Raise bid for top-of-search</td></tr><tr><td style="text-align:left">substitutes</td><td style="text-align:left">-</td><td>₹19,326</td><td>76</td><td>₹1,27,449</td><td class="good">6.59x</td><td>0.17%</td><td style="text-align:left">Raise bid for top-of-search</td></tr><tr><td style="text-align:left">category=Car Vacuums</td><td style="text-align:left">-</td><td>₹16,179</td><td>125</td><td>₹3,48,233</td><td class="good">21.52x</td><td>0.90%</td><td style="text-align:left">Raise bid for top-of-search</td></tr><tr><td style="text-align:left">asin=B08L3Q4W4H</td><td style="text-align:left">-</td><td>₹12,744</td><td>55</td><td>₹1,44,708</td><td class="good">11.36x</td><td>0.86%</td><td style="text-align:left">Raise bid for top-of-search</td></tr><tr><td style="text-align:left">car vacuum</td><td style="text-align:left">PHRASE</td><td>₹12,083</td><td>65</td><td>₹1,93,604</td><td class="good">16.02x</td><td>0.13%</td><td style="text-align:left">Raise bid for top-of-search</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal"><div class="note">Average top-of-search impression share across all targets is <strong>2.98%</strong>. 35 targets clear 10 orders at 5.00x or better while holding under 5% of the top-of-search slot, together ₹2,94,200 at 9.18x. These are proven terms losing the placement that converts best, and they are where a bid increase is justified rather than a bid cut.</div></div>
+<div class="note-list reveal">
+<div class="note"><strong>Where we cut:</strong> 3 targets with 10 or more orders return under 2.00x on ₹43,529. The largest is <em>category="Car Digital Media Receivers"</em> at ₹36,218 for ₹52,342 (1.45x).</div>
+<div class="note"><strong>Where we harvest:</strong> automatic and product-and-category targeting holds 62.16% of targeting spend. Those matches are discovery, not a destination — the converting queries they find belong in exact-match campaigns with their own bids, and section 06 lists the ones ready to promote.</div>
+<div class="note"><strong>Share of voice:</strong> across the 3,000 category keywords in the search-performance export, Autofy has zero sponsored share of voice on <strong>571</strong> of them (19.03%), and the median share across the fifty highest-traffic keywords is 0.20%. 58 keywords inside the top 100 by traffic have under 1% sponsored share.</div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>High-traffic keyword with no presence</th><th>Category rank</th><th>Monthly traffic</th><th>SP share of voice</th><th>Organic share of voice</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">riding gloves for bikers</td><td>1</td><td style="text-align:left">50K-100K</td><td>0.01%</td><td>0.49%</td><td style="text-align:left">Add as exact keyword</td></tr><tr><td style="text-align:left">chain lube and chain cleaner</td><td>3</td><td style="text-align:left">10K-50K</td><td>0.01%</td><td>0.00%</td><td style="text-align:left">Add as exact keyword</td></tr><tr><td style="text-align:left">riding gloves</td><td>4</td><td style="text-align:left">10K-50K</td><td>0.01%</td><td>0.07%</td><td style="text-align:left">Add as exact keyword</td></tr><tr><td style="text-align:left">bike gloves</td><td>7</td><td style="text-align:left">10K-50K</td><td>0.04%</td><td>0.42%</td><td style="text-align:left">Add as exact keyword</td></tr><tr><td style="text-align:left">motul chain lube and cleaner</td><td>8</td><td style="text-align:left">10K-50K</td><td>0.00%</td><td>0.00%</td><td style="text-align:left">Add as exact keyword</td></tr><tr><td style="text-align:left">helmet cleaner spray inner foam</td><td>10</td><td style="text-align:left">10K-50K</td><td>0.02%</td><td>0.00%</td><td style="text-align:left">Add as exact keyword</td></tr><tr><td style="text-align:left">saddle bag for bike</td><td>12</td><td style="text-align:left">10K-50K</td><td>0.00%</td><td>0.03%</td><td style="text-align:left">Add as exact keyword</td></tr><tr><td style="text-align:left">gloves for men bike riding</td><td>13</td><td style="text-align:left">10K-50K</td><td>0.01%</td><td>0.31%</td><td style="text-align:left">Add as exact keyword</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+</section>
+
+<section class="pane wrap" id="az-products"><div class="section-head reveal"><span class="section-tag" style="color:var(--p2);">05 · Amazon · ASIN Level Analysis</span>
+<h2>30 ASINs sold ₹3,99,365 in Jun–Jul with no ad spend behind them.</h2><p>SP advertised-product report, ₹10,04,353 across 110 ASINs, 1 Jun – 7 Aug 2026, against the ASIN sales export.</p></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Advertised ASIN</th><th>Product</th><th>Spend</th><th>Clicks</th><th>Orders</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">B091Z9PN17</td><td style="text-align:left">Autofy 100% Waterproof (Tested) Bike Cover Dus</td><td>₹1,42,878</td><td>13,119</td><td>1,623</td><td>₹7,66,152</td><td class="good">5.36x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B0DM28PRG7</td><td style="text-align:left">Not in Autofy sales export</td><td>₹1,22,089</td><td>7,018</td><td>551</td><td>₹15,26,548</td><td class="good">12.50x</td><td style="text-align:left">Raise budget</td></tr><tr><td style="text-align:left">B0G4LTZ8PT</td><td style="text-align:left">Not in Autofy sales export</td><td>₹83,460</td><td>10,070</td><td>57</td><td>₹2,02,542</td><td class="good">2.43x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B0FL81HSBV</td><td style="text-align:left">Not in Autofy sales export</td><td>₹82,015</td><td>4,310</td><td>74</td><td>₹2,82,503</td><td class="good">3.44x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B0983XZJGX</td><td style="text-align:left">Autofy Universal Bike Cover UV Protection and Du</td><td>₹81,645</td><td>7,632</td><td>791</td><td>₹2,18,871</td><td class="good">2.68x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B0GVHVYKJB</td><td style="text-align:left">Not in Autofy sales export</td><td>₹53,248</td><td>15,061</td><td>113</td><td>₹7,24,993</td><td class="good">13.62x</td><td style="text-align:left">Raise budget</td></tr><tr><td style="text-align:left">B091ZCK72F</td><td style="text-align:left">Autofy 100% Waterproof (Tested) for RE Size Bi</td><td>₹36,617</td><td>3,652</td><td>537</td><td>₹2,62,898</td><td class="good">7.18x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B091ZBBBCF</td><td style="text-align:left">Autofy 100% Waterproof (Tested) Scooter Bike C</td><td>₹33,338</td><td>3,297</td><td>503</td><td>₹2,25,814</td><td class="good">6.77x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B0G4LX1P66</td><td style="text-align:left">Not in Autofy sales export</td><td>₹29,139</td><td>3,525</td><td>21</td><td>₹63,058</td><td class="good">2.16x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B08X1QCYJR</td><td style="text-align:left">Autofy Universal Bike Cover UV Protection and Du</td><td>₹25,989</td><td>2,556</td><td>241</td><td>₹61,790</td><td class="good">2.38x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B0D5RD3GBS</td><td style="text-align:left">Not in Autofy sales export</td><td>₹25,307</td><td>1,459</td><td>84</td><td>₹1,39,205</td><td class="good">5.50x</td><td style="text-align:left">Hold</td></tr><tr><td style="text-align:left">B0FL8148V2</td><td style="text-align:left">Not in Autofy sales export</td><td>₹23,756</td><td>2,697</td><td>203</td><td>₹2,38,170</td><td class="good">10.03x</td><td style="text-align:left">Raise budget</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="note-list reveal">
+<div class="note"><strong>Coverage gap:</strong> 30 of the 82 ASINs that sold in Jun–Jul carry no ad spend at all, together ₹3,99,365 of gross sales (6.26%). They are selling organically with no support, and several are bike-cover variants of ASINs that are advertised, so the demand is proven.</div>
+<div class="note"><strong>Reconciliation:</strong> the reverse also holds. 55 advertised ASINs holding ₹5,89,529 (58.70% of product-level spend) never appear in the Autofy sales export, because that export covers the Autofy brand only. Getting the AutoGuys sales file is what turns the TACOS above into a hard number.</div>
+<div class="note"><strong>Geography:</strong> the top five states hold 59.01% of Amazon gross sales, led by Maharashtra, Karnataka and Tamil Nadu. Amazon SP offers no state-level bid control, so this informs which ASINs to scale rather than a budget split.</div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Selling ASIN with no ad spend</th><th>Product</th><th>Gross sales Jun–Jul</th><th>Units</th><th>Glance views</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">B0BVGPVCYF</td><td style="text-align:left">Autofy Waterproof Bike Cover Scooter Bike Cover Dustpr…</td><td>₹56,948</td><td>107</td><td>4,009</td><td style="text-align:left">Add to a campaign</td></tr><tr><td style="text-align:left">B0F94H3WRP</td><td style="text-align:left">Autofy Universal Bike Cover UV Protection and Dustproof…</td><td>₹48,327</td><td>197</td><td>5,494</td><td style="text-align:left">Add to a campaign</td></tr><tr><td style="text-align:left">B0BVGMPD3C</td><td style="text-align:left">Autofy Waterproof Bike Cover Scooter Bike Cover Dustpr…</td><td>₹46,387</td><td>93</td><td>3,768</td><td style="text-align:left">Add to a campaign</td></tr><tr><td style="text-align:left">B0DHYL6BKZ</td><td style="text-align:left">Autofy Face Mask for Bikers Riding Full Face Mask Bala…</td><td>₹26,920</td><td>92</td><td>1,986</td><td style="text-align:left">Add to a campaign</td></tr><tr><td style="text-align:left">B0BVGNC1SN</td><td style="text-align:left">Autofy Waterproof Bike Cover Scooter Bike Cover Dustpr…</td><td>₹25,214</td><td>48</td><td>2,079</td><td style="text-align:left">Add to a campaign</td></tr><tr><td style="text-align:left">B0FHDRMPXY</td><td style="text-align:left">Autofy 4 Digit Number Heavy Duty Wire Cable Lock Anti-…</td><td>₹21,214</td><td>88</td><td>3,267</td><td style="text-align:left">Add to a campaign</td></tr><tr><td style="text-align:left">B0DQHJPPNP</td><td style="text-align:left">Autofy Pro-Fit Arm Sleeves (240 GSM) and Cool-Max Balacl…</td><td>₹20,419</td><td>69</td><td>1,689</td><td style="text-align:left">Add to a campaign</td></tr><tr><td style="text-align:left">B0DCGMMFBR</td><td style="text-align:left">Autofy FANTOM Bike Riding Gloves TPR Knuckle Protectio…</td><td>₹20,168</td><td>51</td><td>1,503</td><td style="text-align:left">Add to a campaign</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+</section>
+
+<section class="pane wrap" id="az-waste"><div class="section-head reveal"><span class="section-tag" style="color:var(--p2);">06 · Amazon · Search Term Report</span>
+<h2>30.92% of July search-term spend bought no order. This is the money.</h2><p>SP search term report, ₹5,03,507 across 10,803 unique customer search terms, July 2026.</p></div>
+<div class="callout"><div class="callout-label">Key finding</div><p><strong>9,556 search terms produced no order</strong> and together hold ₹1,55,691, 30.92% of July search-term spend. Unlike Zepto, where zero-order keywords were too small to matter, Amazon's waste is concentrated enough to act on: 96 of those terms took 20 or more clicks each and hold ₹31,153 on their own, and 2310 are raw competitor ASIN codes typed as queries, holding ₹39,884.</p></div>
+<div class="chart-box reveal"><div class="chart-title">July search-term spend, converting vs zero-order (₹ L)</div><div class="chart-wrap" style="height:150px"><canvas id="a_waste"></canvas></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Zero-order search term</th><th>Impr.</th><th>Clicks</th><th>Spend</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">android auto wireless adapter</td><td>10,453</td><td>117</td><td>₹1,710</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">b0gkp2jbqz</td><td>11,309</td><td>119</td><td>₹1,693</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">car battery jump starter kit</td><td>12,069</td><td>70</td><td>₹1,020</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">car jump starter</td><td>9,788</td><td>66</td><td>₹970</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">osram h7 led headlight bulb for car</td><td>6,374</td><td>101</td><td>₹931</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">led headlight</td><td>4,818</td><td>108</td><td>₹922</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">h7 led headlight bulb for car</td><td>9,663</td><td>87</td><td>₹827</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">fog light</td><td>9,700</td><td>86</td><td>₹817</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">b0758dsqw7</td><td>4,850</td><td>90</td><td>₹719</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">b0gh7vwx2h</td><td>5,650</td><td>87</td><td>₹642</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">fog light for car</td><td>13,276</td><td>74</td><td>₹635</td><td style="text-align:left">Exact-negative</td></tr><tr><td style="text-align:left">b0d2hdj2tm</td><td>4,588</td><td>41</td><td>₹617</td><td style="text-align:left">Exact-negative</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+<div class="ia-grid reveal"><div class="ia-block"><div class="ia-label obs">Observations</div><ul>
+<li>The waste clusters by product line, not by stray queries: LED headlights, fog lights, jump starters and wireless Android Auto adapters account for most of the top zero-order terms. These are categories Autofy advertises into but does not win.</li>
+<li>2310 zero-order terms are competitor ASIN codes (₹39,884). A shopper typing an ASIN wants that exact product; a substitute ad almost never converts.</li>
+<li>Halo sales are 8.32% of attributed search-term sales, so cross-sell is not quietly rescuing these terms.</li>
+</ul></div><div class="ia-block"><div class="ia-label action">Action Items</div><ul>
+<li>Exact-negative the 96 zero-order terms with 20 or more clicks across the campaigns that served them, starting with the LED headlight and jump starter sets.</li>
+<li>Add a campaign-level negative for the ASIN-code query pattern rather than one term at a time.</li>
+<li>Promote the 16 converting terms below to exact match in their own ad group, seeded at their observed cost per click.</li>
+</ul></div></div>
+<div class="table-scroll reveal"><table class="data-table"><thead><tr><th>Converting search term ready to harvest</th><th>Clicks</th><th>Spend</th><th>Orders</th><th>Sales</th><th>ROAS</th><th>Where we act</th></tr></thead><tbody><tr><td style="text-align:left">vacuum cleaner for car use</td><td>787</td><td>₹12,187</td><td>46</td><td>₹1,20,631</td><td class="good">9.90x</td><td style="text-align:left">Promote to exact</td></tr><tr><td style="text-align:left">b08l3q4w4h</td><td>333</td><td>₹8,223</td><td>31</td><td>₹79,886</td><td class="good">9.71x</td><td style="text-align:left">Promote to exact</td></tr><tr><td style="text-align:left">b0g39f88cw</td><td>1,765</td><td>₹7,662</td><td>21</td><td>₹1,34,304</td><td class="good">17.53x</td><td style="text-align:left">Promote to exact</td></tr><tr><td style="text-align:left">car air pump</td><td>365</td><td>₹3,337</td><td>24</td><td>₹27,651</td><td class="good">8.29x</td><td style="text-align:left">Promote to exact</td></tr><tr><td style="text-align:left">b091zj1kh6</td><td>120</td><td>₹3,106</td><td>16</td><td>₹43,884</td><td class="good">14.13x</td><td style="text-align:left">Promote to exact</td></tr><tr><td style="text-align:left">b0d1k91d1z</td><td>100</td><td>₹1,788</td><td>10</td><td>₹24,568</td><td class="good">13.74x</td><td style="text-align:left">Promote to exact</td></tr><tr><td style="text-align:left">car vacuum cleaner</td><td>125</td><td>₹1,741</td><td>14</td><td>₹30,836</td><td class="good">17.71x</td><td style="text-align:left">Promote to exact</td></tr><tr><td style="text-align:left">b0dm28prg7</td><td>126</td><td>₹1,624</td><td>15</td><td>₹39,477</td><td class="good">24.31x</td><td style="text-align:left">Promote to exact</td></tr></tbody></table></div><div class="table-hint">← scroll table horizontally →</div>
+</section>
+
+<section class="pane wrap" id="az-plan"><div class="section-head reveal"><span class="section-tag" style="color:var(--p2);">07 · Amazon · Suggested Action Plan</span>
+<h2>Negatives and brand defence this week; funnel rebalance and the TACOS ceiling after.</h2><p>Ordered by rupees at stake against effort. The account clears break-even comfortably, so the work is efficiency and coverage rather than rescue.</p></div>
+<div class="priority-list reveal">
+<div class="priority-row"><span class="p-rank">1</span><div class="p-text"><strong>Exact-negative the 96 zero-order search terms with 20+ clicks, and add an ASIN-code negative pattern.</strong> They hold ₹31,153 of July spend between them, and the 2310 ASIN-code queries add ₹39,884.<br><span style="color:var(--ink-faint);font-size:13px;">→ Releases that spend at constant order volume, since none of these terms produced an order in the month. Read July-equivalent spend on the negated set at 14 days; it should be near zero.</span></div></div>
+<div class="priority-row"><span class="p-rank">2</span><div class="p-text"><strong>Fund brand defence.</strong> Thirteen brand targets hold 0.41% of targeting spend at 30.62x. Raise their bids until top-of-search impression share on <em>autofy</em> and <em>autoguys</em> stops climbing.<br><span style="color:var(--ink-faint);font-size:13px;">→ Brand queries convert at 13.72% against 5.76% on non-brand, so this is the cheapest order in the account. Read impression share and brand-target orders at 14 days.</span></div></div>
+<div class="priority-row"><span class="p-rank">3</span><div class="p-text"><strong>Merge the two <em>SC | Bike Cover</em> portfolios and cut the 0.91x campaigns inside the duplicate.</strong> It holds ₹49,550 across 13 campaigns below break-even, against 4.55x in the portfolio of the same name.<br><span style="color:var(--ink-faint);font-size:13px;">→ Puts one product line under one budget so bike-cover decisions stop being made twice. Read combined portfolio ACOS at 30 days.</span></div></div>
+<div class="priority-row"><span class="p-rank">4</span><div class="p-text"><strong>Fund Display and Brands from the released negative spend, and score them on long-term sales.</strong> Display runs 87.65% new-to-brand at 5.04x long-term against 4.23x at 14 days; Brands runs 88.31% new-to-brand.<br><span style="color:var(--ink-faint);font-size:13px;">→ Moves money from a bottom-funnel layer holding 96.88% of spend into the two formats that bring new customers. Read new-to-brand orders and long-term ROAS at 30 days, not 14-day ACOS, or the channel will look worse than it is.</span></div></div>
+<div class="priority-row"><span class="p-rank">5</span><div class="p-text"><strong>Cut the close-match bid and harvest its converting queries to exact.</strong> Close match holds ₹82,063 at 3.40x against 6.28x for loose match, substitutes and complements combined.<br><span style="color:var(--ink-faint);font-size:13px;">→ Close match is the largest auto bucket and the weakest; the other three are working and should be left alone. Read auto-bucket ACOS at 14 days.</span></div></div>
+<div class="priority-row"><span class="p-rank">6</span><div class="p-text"><strong>Raise bids on the 35 proven targets sitting below 5% top-of-search share.</strong> They hold ₹2,94,200 at 9.18x while averaging 2.98% of the slot across the account.<br><span style="color:var(--ink-faint);font-size:13px;">→ These already convert; they are losing the placement that converts best. Read top-of-search share and ACOS per target at 14 days, and stop raising once share plateaus.</span></div></div>
+<div class="priority-row"><span class="p-rank">7</span><div class="p-text"><strong>Migrate down-only campaigns to dynamic up-and-down, one portfolio at a time.</strong> Start with Car Vacuum Cleaners and Tyre Inflators, the strongest portfolios currently on down-only.<br><span style="color:var(--ink-faint);font-size:13px;">→ Up-and-down returns 8.65x against 4.82x across the year. Read ACOS and spend per campaign at 14 days per portfolio, and stop the rollout if ACOS rises above the portfolio's current level.</span></div></div>
+<div class="priority-row"><span class="p-rank">8</span><div class="p-text"><strong>Promote the 16 proven search terms to exact match</strong> in their own ad groups, and add each as a campaign negative in the auto and phrase campaigns that discovered it.<br><span style="color:var(--ink-faint);font-size:13px;">→ Gives converting queries their own bid instead of inheriting a discovery bid, and stops the same query being bought twice. Read exact-campaign orders and ACOS at 14 days.</span></div></div>
+<div class="priority-row"><span class="p-rank">9</span><div class="p-text"><strong>Put the 30 unadvertised selling ASINs into a low-bid campaign,</strong> starting with the bike-cover and face-mask variants that already sell ₹3,99,365 between them.<br><span style="color:var(--ink-faint);font-size:13px;">→ These convert organically today with no support. Read spend and orders per ASIN at 30 days and keep only those clearing the account ACOS of 18.46%.</span></div></div>
+<div class="priority-row"><span class="p-rank">10</span><div class="p-text"><strong>Cut or rebuild the 4 sub-2.00x campaigns in LED headlights, CarPlay and jump starters.</strong> They hold ₹1,02,677 at 1.74x.<br><span style="color:var(--ink-faint);font-size:13px;">→ The search-term evidence says Autofy loses these categories at the query level, so a bid cut alone will not fix them. Read category-level ACOS at 30 days after the negatives in item 1 land.</span></div></div>
+<div class="priority-row"><span class="p-rank">11</span><div class="p-text"><strong>Set a TACOS ceiling and request the AutoGuys sales export.</strong> TACOS has moved from 7.46% to 13.63%; agree a ceiling with the client before the next quarter's budget is set.<br><span style="color:var(--ink-faint);font-size:13px;">→ The AutoGuys file closes the 58.70% of spend currently missing from the denominator and makes the ceiling enforceable. Read TACOS monthly against the agreed number.</span></div></div>
+</div></section>
+</div>
+<button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+<footer class="wrap"><div class="footer-inner"><div class="footer-brand">Nuvr</div><div class="footer-note">Prepared for Autofy. <strong>Zepto:</strong> Sponsored Products (4 campaigns) and Sponsored Brands (6 campaigns) lifetime exports pulled 27 Aug 2026, undated, so no month-on-month ad view is possible; sales export 1 Jun – 26 Aug 2026, August covers 26 days. SP campaign, keyword, product and city reports differ in total because Zepto attributes part of spend to no keyword and to no city. <strong>Amazon:</strong> SP campaign report Aug 2025 – Jul 2026, all twelve months complete as exported, with account-wide delivery ending 24 Jul; SB and SD campaign reports 1 Jun – 26 Aug 2026; targeting and advertised-product reports 1 Jun – 7 Aug 2026; search term report July 2026; ASIN sales export Aug 2025 – Jul 2026, Autofy brand only. Because the windows differ, the Amazon format table totals data as supplied rather than a single period, and TACOS is an upper bound while AutoGuys sales sit outside the denominator. Two identical copies of the SP search term report were supplied; one was used. Throughout: break-even ROAS taken as 1.00x with no margin supplied, and ratios are coloured only where an entity has 10 or more orders.</div></div></footer>
+<script>
+var P={p1:'#8b2fc9',p2:'#e47911',grn:'#2d7a3a',gold:'#a9791f',rust:'#b1492f',ink:'#1a1a1a'};
+function gfn(a,b){return function(c){var ch=c.chart,ar=ch.chartArea;if(!ar)return a;var g=ch.ctx.createLinearGradient(0,ar.top,0,ar.bottom);g.addColorStop(0,a);g.addColorStop(1,b);return g;}}
+var BAR_G={borderRadius:4,borderSkipped:false,maxBarThickness:34};
+var xCat={grid:{display:false},border:{display:false},ticks:{font:{size:10},maxRotation:0,autoSkip:false}};
+var yGrid={grid:{color:'rgba(0,0,0,.06)'},border:{display:false},ticks:{font:{size:10}}};
+function bandC(v){return v==null?'#999':(v>=1.5?P.grn:(v>=1?P.gold:P.rust));}
+var CHARTS_OK=(typeof Chart!=='undefined');
+if(CHARTS_OK){try{Chart.register(ChartDataLabels);}catch(e){CHARTS_OK=false;}}
+if(CHARTS_OK){Chart.defaults.font.family="'Inter',sans-serif";Chart.defaults.plugins.datalabels.display=false;Chart.defaults.maintainAspectRatio=false;}
+var DL_END={display:true,anchor:'end',align:'end',font:{size:10,weight:'600',family:"'IBM Plex Mono',monospace"},color:P.ink};
+var DL_LINE={display:function(c){return c.dataset.type==='line'&&c.dataset.data[c.dataIndex]!=null;},anchor:'end',align:'top',offset:6,font:{size:10,weight:'600',family:"'IBM Plex Mono',monospace"},color:P.grn,backgroundColor:'rgba(255,255,255,.92)',borderRadius:3,padding:2,formatter:function(v){return v==null?'':v.toFixed(2)+'x';}};
+function mixChart(id,labels,ss,rs,roas,max){new Chart(document.getElementById(id),{type:'bar',data:{labels:labels,datasets:[
+ {label:'Spend %',data:ss,backgroundColor:gfn('rgba(139,47,201,1)','rgba(139,47,201,0.65)'),...BAR_G,order:2},
+ {label:'Sales %',data:rs,backgroundColor:gfn('rgba(169,121,31,1)','rgba(169,121,31,0.65)'),...BAR_G,order:3},
+ {label:'ROAS',data:roas,yAxisID:'y2',type:'line',order:1,spanGaps:false,borderColor:P.grn,backgroundColor:'rgba(45,122,58,0.08)',pointBackgroundColor:'#fff',pointBorderColor:P.grn,pointBorderWidth:2,pointRadius:5,tension:0.25,borderWidth:2.5,fill:true,datalabels:DL_LINE}]},
+ options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},tooltip:{callbacks:{label:function(c){return c.dataset.yAxisID==='y2'?' ROAS '+c.raw+'x':' '+c.dataset.label+' '+c.raw+'%';}}}},
+ scales:{x:xCat,y:{...yGrid,beginAtZero:true,max:max,ticks:{callback:function(v){return v+'%';},font:{size:10}}},y2:{position:'right',beginAtZero:true,grace:'25%',ticks:{callback:function(v){return v.toFixed(1);},font:{size:10}},grid:{display:false},border:{display:false}}}}});}
+function hbar(id,labels,vals,fmtf,colors){new Chart(document.getElementById(id),{type:'bar',data:{labels:labels,datasets:[{data:vals,backgroundColor:colors,...BAR_G,maxBarThickness:14}]},options:{indexAxis:'y',responsive:true,layout:{padding:{right:48}},plugins:{legend:{display:false},datalabels:{...DL_END,formatter:fmtf}},scales:{x:{...yGrid,beginAtZero:true,ticks:{display:false},grid:{display:false}},y:{grid:{display:false},border:{display:false},ticks:{font:{size:10},autoSkip:false}}}}});}
+if(CHARTS_OK){try{
+mixChart('c_mix',['Sponsored Products','Sponsored Brands'],[95.99,4.01],[97.56,2.44],[5.03,3.02],100);
+var camp=[["Oct_PCA_Autofy Car_",17.53],["Autofy | Low Visiblity",5.07],["Oct_PCA_Autofy Bike",4.26],["Sept_PCA_Autofy Car_",3.87],["PCA_Autofy Car_",2.77],["Autofy | Exact | Jan",2.26],["Autofy | CT | Jan",2.22],["Sept_PCA_Autofy Bike",1.58],["Autofy-19/11/2024-18:5",1.53],["PCA_Autofy Bike_",1.22]];
+hbar('c_camp',camp.map(function(x){return x[0];}),camp.map(function(x){return x[1];}),function(v){return v.toFixed(2)+'x';},camp.map(function(x){return bandC(x[1]);}));
+var kw=[["bike cover",8.06],["microfiber cloth",4.49],["gloves",3.28],["bike gloves",4.82],["sleeves",5.12],["riding gloves",4.21],["car",1.35],["arm sleeves",5.94],["helmet",0.73],["microfiber",4.06]];
+hbar('c_kw',kw.map(function(x){return x[0];}),kw.map(function(x){return x[1];}),function(v){return v.toFixed(2)+'x';},kw.map(function(x){return bandC(x[1]);}));
+hbar('c_cohort',['Above 8.00x (26)','2.00x to 8.00x (144)','Under 2.00x (11)','Under 10 orders (1964)'],[3.97,14.21,2.89,1.96],function(v){return '₹'+v.toFixed(2)+' L';},[P.grn,P.p1,P.rust,'#999']);
+mixChart('c_fam',["Microfiber cloth","Bike and car covers","Riding gloves","Arm sleeves","Chain brush","Tyre inflator","Organizer"],[31.68,22.27,18.63,10.63,6.17,5.82,1.74],[25.53,31.51,15.47,11.97,5.01,6.87,0.88],[4.05,7.12,4.18,5.66,4.09,5.93,2.55],40);
+new Chart(document.getElementById('c_city'),{type:'bar',data:{labels:["Bengaluru","Hyderabad","Mumbai","Chennai","Delhi","Pune","Noida","Gurugram","Kolkata","Lucknow"],datasets:[{label:'SP spend %',data:[20.96,13.80,12.16,11.07,10.53,6.29,4.98,4.95,2.26,2.87],backgroundColor:gfn('rgba(139,47,201,1)','rgba(139,47,201,0.65)'),...BAR_G},{label:'GMV %',data:[25.14,15.60,13.49,16.43,6.09,6.39,3.19,3.24,1.94,1.68],backgroundColor:gfn('rgba(169,121,31,1)','rgba(169,121,31,0.65)'),...BAR_G}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{x:xCat,y:{...yGrid,beginAtZero:true,ticks:{callback:function(v){return v+'%';},font:{size:10}}}}}});
+new Chart(document.getElementById('c_gmv'),{type:'bar',data:{labels:["Jun 2026","Jul 2026","Aug 2026"],datasets:[{label:'GMV (₹ L)',data:[60.82,72.40,63.09],backgroundColor:gfn('rgba(139,47,201,1)','rgba(139,47,201,0.65)'),...BAR_G,order:2},{label:'GMV / day (₹ K)',data:[202.7,233.6,242.6],type:'line',yAxisID:'y2',order:1,borderColor:P.grn,pointBackgroundColor:'#fff',pointBorderColor:P.grn,pointBorderWidth:2,pointRadius:5,borderWidth:2.5,datalabels:{...DL_LINE,formatter:function(v){return v.toFixed(0);}}}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{x:xCat,y:{...yGrid,beginAtZero:true,ticks:{font:{size:10}}},y2:{position:'right',beginAtZero:true,grace:'25%',grid:{display:false},border:{display:false},ticks:{font:{size:10}}}}}});
+hbar('c_zero',["Autofy | Low Visiblity Pro","Autofy-19/11/2024-18:56","Autofy | CT | Jan","Autofy | Exact | Jan"],[33991,5192,2222,1837],function(v){return '₹'+v.toLocaleString('en-IN');},[P.rust,P.rust,P.rust,P.rust]);
+}catch(e){console.warn(e);}}
+
+var NAV1='<a href="#campaigns">Campaigns</a><a href="#keywords">Keywords</a><a href="#products">Products</a><a href="#cities">Cities &amp; GMV</a><a href="#waste">Wasted spend</a><a href="#plan">Action plan</a>';
+var NAV2='<a href="#az-summary">Summary</a><a href="#az-campaigns">Campaigns</a><a href="#az-funnel">Funnel &amp; NTB</a><a href="#az-targeting">Targeting</a><a href="#az-products">ASINs</a><a href="#az-waste">Search terms</a><a href="#az-plan">Action plan</a>';
+var _p2Done=false;
+function initP2Charts(){ if(!CHARTS_OK||_p2Done) return; _p2Done=true;
+ var mom=[["Aug 25",2.44,9.20,7.46,26.57],["Sep 25",6.17,26.86,16.35,22.98],["Oct 25",4.19,17.82,8.57,23.54],["Nov 25",2.46,16.67,8.76,14.75],["Dec 25",2.76,15.00,11.45,18.41],["Jan 26",3.77,19.71,14.75,19.12],["Feb 26",3.51,13.75,15.50,25.56],["Mar 26",4.76,28.95,16.55,16.44],["Apr 26",4.90,30.14,15.71,16.25],["May 26",4.80,33.98,15.85,14.12],["Jun 26",5.01,29.90,18.62,16.75],["Jul 26",5.04,29.65,13.63,16.98]];
+ new Chart(document.getElementById('a_mom'),{type:'bar',data:{labels:mom.map(function(x){return x[0];}),datasets:[
+  {label:'Spend (₹ L)',data:mom.map(function(x){return x[1];}),backgroundColor:gfn('rgba(228,121,17,1)','rgba(228,121,17,0.65)'),...BAR_G,order:2},
+  {label:'Ad sales (₹ L)',data:mom.map(function(x){return x[2];}),backgroundColor:gfn('rgba(45,122,58,0.9)','rgba(45,122,58,0.55)'),...BAR_G,order:3},
+  {label:'ACOS %',data:mom.map(function(x){return x[4];}),type:'line',yAxisID:'y2',order:1,borderColor:P.rust,pointBackgroundColor:'#fff',pointBorderColor:P.rust,pointBorderWidth:2,pointRadius:4,borderWidth:2.5,datalabels:{display:false}}]},
+  options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{x:xCat,y:{...yGrid,beginAtZero:true,ticks:{font:{size:10}}},y2:{position:'right',beginAtZero:true,grace:'20%',grid:{display:false},border:{display:false},ticks:{callback:function(v){return v+'%';},font:{size:10}}}}}});
+ new Chart(document.getElementById('a_tacos'),{type:'line',data:{labels:mom.map(function(x){return x[0];}),datasets:[
+  {label:'TACOS %',data:mom.map(function(x){return x[3];}),borderColor:P.p2,backgroundColor:'rgba(228,121,17,0.10)',fill:true,tension:0.25,borderWidth:2.5,pointBackgroundColor:'#fff',pointBorderColor:P.p2,pointBorderWidth:2,pointRadius:4,
+   datalabels:{display:true,anchor:'end',align:'top',offset:5,font:{size:9,weight:'600',family:"'IBM Plex Mono',monospace"},color:P.p2,backgroundColor:'rgba(255,255,255,.9)',borderRadius:3,padding:2,formatter:function(v){return v.toFixed(1)+'%';}}}]},
+  options:{responsive:true,plugins:{legend:{display:false}},scales:{x:xCat,y:{...yGrid,beginAtZero:true,grace:'25%',ticks:{callback:function(v){return v+'%';},font:{size:10}}}}}});
+ var pc=[["SC | Bike Cover |",4.55],["SC | Car Vacuum Cleaners",11.54],["SC | Tyre Inflators |",4.99],["SC | Lock",4.60],["No Portfolio",6.87],["SC | Carplay",4.69],["SC | Cleaning Brush",2.83],["SC | Face Mask",3.25]];
+ hbar('a_port',pc.map(function(x){return x[0];}),pc.map(function(x){return x[1];}),function(v){return v.toFixed(2)+'x';},pc.map(function(x){return bandC(x[1]);}));
+ mixChart2('a_bid',["Dynamic bids - down on","Dynamic bids – up and ","Fixed bids"],[79.44,17.51,3.06],[4.82,8.65,3.70]);
+ mixChart2('a_mt',["Auto / product and","PHRASE","EXACT","BROAD"],[62.16,29.46,7.21,1.17],[5.66,6.66,4.69,9.77]);
+ var tc=[["bike covers",4.50],["close-match",3.40],["category=Motorcycle Covers",6.20],["bike cover for rain and su",2.58],["asin=B07VQ1VT1P",6.84],["category=Automobile Headli",2.15],["category=Car Digital Media",1.45],["category=Motorcycle GPS",13.97]];
+ hbar('a_tgt',tc.map(function(x){return x[0];}),tc.map(function(x){return x[1];}),function(v){return v.toFixed(2)+'x';},tc.map(function(x){return bandC(x[1]);}));
+ var cost=[["Aug 25",44.36,7.59],["Sep 25",42.82,7.99],["Oct 25",48.02,7.53],["Nov 25",36.44,5.82],["Dec 25",20.27,6.19],["Jan 26",50.25,7.32],["Feb 26",61.89,9.55],["Mar 26",45.66,7.12],["Apr 26",55.29,7.54],["May 26",69.88,8.12],["Jun 26",68.10,7.91],["Jul 26",84.65,9.57]];
+ new Chart(document.getElementById('a_cost'),{type:'line',data:{labels:cost.map(function(x){return x[0];}),datasets:[
+  {label:'CPM (₹)',data:cost.map(function(x){return x[1];}),borderColor:P.p2,backgroundColor:'rgba(228,121,17,0.10)',fill:true,tension:0.25,borderWidth:2.5,pointBackgroundColor:'#fff',pointBorderColor:P.p2,pointBorderWidth:2,pointRadius:4,datalabels:{display:false}},
+  {label:'CPC (₹)',data:cost.map(function(x){return x[2];}),yAxisID:'y2',borderColor:P.grn,tension:0.25,borderWidth:2.5,pointBackgroundColor:'#fff',pointBorderColor:P.grn,pointBorderWidth:2,pointRadius:4,datalabels:{display:false}}]},
+  options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{x:xCat,y:{...yGrid,beginAtZero:true,ticks:{font:{size:10}}},y2:{position:'right',beginAtZero:true,grid:{display:false},border:{display:false},ticks:{font:{size:10}}}}}});
+ mixChart2('a_fun',["Awareness","Consideration","Performance","Retention"],[0.12,2.54,96.88,0.46],[5.77,3.25,5.45,9.66]);
+ new Chart(document.getElementById('a_lt'),{type:'bar',data:{labels:['Sponsored Brands','Sponsored Display'],datasets:[
+  {label:'14-day ROAS',data:[5.77,4.23],backgroundColor:gfn('rgba(228,121,17,1)','rgba(228,121,17,0.65)'),...BAR_G},
+  {label:'Long-term ROAS',data:[5.86,5.04],backgroundColor:gfn('rgba(45,122,58,0.9)','rgba(45,122,58,0.55)'),...BAR_G}]},
+  options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}},datalabels:{...DL_END,align:'top',anchor:'end',formatter:function(v){return v.toFixed(2)+'x';}}},scales:{x:xCat,y:{...yGrid,beginAtZero:true,grace:'20%',ticks:{font:{size:10}}}}}});
+ hbar('a_waste',['Zero-order terms','Converting terms'],[1.56,3.48],function(v){return '₹'+v.toFixed(2)+' L';},[P.rust,P.grn]);
+}
+function mixChart2(id,labels,share,roas){new Chart(document.getElementById(id),{type:'bar',data:{labels:labels,datasets:[
+ {label:'Spend %',data:share,backgroundColor:gfn('rgba(228,121,17,1)','rgba(228,121,17,0.65)'),...BAR_G,order:2},
+ {label:'ROAS',data:roas,type:'line',yAxisID:'y2',order:1,spanGaps:false,borderColor:P.grn,pointBackgroundColor:'#fff',pointBorderColor:P.grn,pointBorderWidth:2,pointRadius:5,borderWidth:2.5,datalabels:DL_LINE}]},
+ options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}},scales:{x:xCat,y:{...yGrid,beginAtZero:true,ticks:{callback:function(v){return v+'%';},font:{size:10}}},y2:{position:'right',beginAtZero:true,grace:'25%',grid:{display:false},border:{display:false},ticks:{callback:function(v){return v.toFixed(1);},font:{size:10}}}}}});}
+function switchPlatform(p){
+ document.querySelectorAll('.platform-panel').forEach(function(el){el.classList.remove('active');});
+ document.getElementById('panel-'+p).classList.add('active');
+ var b=document.querySelectorAll('.psw-btn');
+ b[0].className='psw-btn'+(p==='p1'?' active-p1':''); b[1].className='psw-btn'+(p==='p2'?' active-p2':'');
+ document.getElementById('topnav').innerHTML=(p==='p1'?NAV1:NAV2);
+ CUR=p;
+ if(p==='p2'){ try{ initP2Charts(); }catch(e){ console.warn(e); } }
+ window.scrollTo({top:document.querySelector('.hero').offsetHeight+54,behavior:'smooth'});
+ initReveals();
+}
+document.addEventListener('keydown',function(e){ if(e.key==='1')switchPlatform('p1'); if(e.key==='2')switchPlatform('p2'); });
+function scrollToId(id){var el=document.getElementById(id);if(!el)return;var nav=document.querySelector('.topbar').offsetHeight;window.scrollTo({top:el.getBoundingClientRect().top+window.pageYOffset-nav-8,behavior:'smooth'});}
+var CUR='p1';
+document.getElementById('topnav').addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();scrollToId(a.getAttribute('href').slice(1));});
+function initReveals(){var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});},{threshold:0.08});document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});}
+initReveals();
+var tt=document.getElementById('toTop');tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+function secsNow(){return [].slice.call(document.querySelectorAll('#panel-'+CUR+' section.pane'));}
+function linksNow(){return [].slice.call(document.querySelectorAll('#topnav a'));}
+window.addEventListener('scroll',function(){var d=document.documentElement;var p=(window.pageYOffset)/(d.scrollHeight-window.innerHeight)*100;document.getElementById('progress').style.width=p+'%';tt.classList.toggle('show',window.pageYOffset>600);var cur=null;secsNow().forEach(function(s){if(s.getBoundingClientRect().top<120)cur=s.id;});linksNow().forEach(function(l){l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});});
+</script></body></html>
